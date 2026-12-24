@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: quietink
+Version: 0.1.0
+Summary: An ink-reading model for the Herculaneum scrolls that stays quiet on blank papyrus
+Requires-Python: >=3.11
+Requires-Dist: torch
+Requires-Dist: numpy
+Requires-Dist: zarr>=3
+Requires-Dist: numcodecs
+Requires-Dist: tifffile
+Requires-Dist: imagecodecs
+Requires-Dist: pillow
+Requires-Dist: scipy
+Requires-Dist: requests

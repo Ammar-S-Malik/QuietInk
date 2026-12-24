@@ -1,0 +1,9 @@
+torch
+numpy
+zarr>=3
+numcodecs
+tifffile
+imagecodecs
+pillow
+scipy
+requests
