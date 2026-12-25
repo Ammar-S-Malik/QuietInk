@@ -2,13 +2,15 @@
 
 An ink-reading model for the Herculaneum scrolls that aims to stay quiet on blank papyrus and still show the letters.
 
-**Status: work in progress. No results yet.** The rules we will judge it by are fixed in [docs/protocol.md](docs/protocol.md).
+**Status: work in progress. No results for our own model yet.** The rules we will judge it by are fixed in
+[docs/protocol.md](docs/protocol.md), and our scoring reproduces the [published baselines](docs/gate1.md).
 
 ```bash
 uv sync
 uv run python -m quietink.fetch              # sheets and labels
 uv run python -m quietink.train --out runs/b25-protect --backs 0.25 --protect 1
 uv run python -m quietink.evaluate --role val argus-v3=weights/argus-v3.pth ours=runs/b25-protect/step01000.pth
+uv run python -m quietink.sweep              # every setting in the protocol, then a table
 uv run pytest                                # made-up data only
 uv sync --extra compare                      # only to score Reader V5 as well
 ```

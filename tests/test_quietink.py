@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import torch
 
-from quietink import compare, data, evaluate, fetch, score, train
+from quietink import compare, data, evaluate, fetch, pictures, score, sweep, train
 from quietink.model import InkNet, load_model, save_like
 
 
@@ -172,6 +172,39 @@ def test_only_frozen_models_reach_the_test_sheets(tmp_path):
     import hashlib
     frozen.write_text(json.dumps({"sha256": [hashlib.sha256(b"weights").hexdigest()]}))
     assert evaluate.allowed_on_test(ours, frozen)
+
+
+def test_pictures_use_one_brightness_and_the_labels_choose_the_window():
+    sup = np.ones((1000, 1500), bool)
+    ink = np.zeros_like(sup)
+    ink[600:900, 1100:1400] = True
+    y, x = pictures.window(ink, sup, size=512)
+    assert ink[y:y + 512, x:x + 512].sum() == ink.sum()
+    assert pictures.grey(np.array([0, 0.25, 0.5, 0.75, 1])).tolist() == [0, 0, 127, 255, 255]
+    flat = np.full(sup.shape, 0.5, np.float16)
+    a, b = (np.asarray(pictures.sheet_picture(ink, sup, m, size=512)) for m in ({"a": flat}, {"a": flat, "b": flat + 0.25}))
+    np.testing.assert_array_equal(b[pictures.BAR:, :a.shape[1]], a[pictures.BAR:])      # a brighter neighbour changes nothing
+
+
+def test_sweep_covers_the_protocol_and_skips_finished_runs(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sweep, "RUNS", tmp_path)
+    started = []
+
+    def pretend(cmd, check):
+        out = tmp_path / cmd[cmd.index("--out") + 1]
+        started.append(out.name)
+        out.mkdir()
+        (out / "step01000.pth").touch()
+        (out / "log.jsonl").write_text(json.dumps(
+            {"step": 1000, "val": {"mean": {"false_ink": 0.2, "auc": 0.9, "back_at_level": 0.1}}}) + "\n")
+
+    monkeypatch.setattr(sweep.subprocess, "run", pretend)
+    monkeypatch.setattr(sweep.table, "__defaults__", (tmp_path,))
+    sweep.main([])
+    assert sorted(started) == ["backs00-protect", "backs10-plain", "backs10-protect", "backs25-plain", "backs25-protect",
+                               "backs50-plain", "backs50-protect"]
+    sweep.main([])
+    assert len(started) == 7 and "| backs25-protect | 1000 | 20.0% | 0.9000 | 10.0% |" in capsys.readouterr().out
 
 
 def test_block_choice_stays_on_the_sheet():
