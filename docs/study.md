@@ -10,6 +10,19 @@ free "no ink" example. [broekzak](https://huggingface.co/broekzak/reader-v3-DR_S
 blank side went quiet, but the author notes it was not evaluated against ink labels. We measure what happens to the **written**
 side, where the letters are.
 
+## What was already known
+
+- **Reversed backs: broekzak, 30 November 2026.** The idea and the first two models. Papyrus marked as ink fell on both sides.
+  The cards report how much was marked, not whether it was ink.
+- **Ordinary blank patches: [ille255](https://huggingface.co/ille255/vesuvius-swin3d-ink-9um), December 2026.** A quarter of each
+  batch was blank papyrus from the written side. The score on PHerc. 841 rose slightly (0.783 to 0.792), blank papyrus marked at the
+  80% level did not improve (38.6% to 38.9%), and a score on other held-out sheets fell.
+- **Hard negatives: [bedraggler](https://huggingface.co/bedraggler/vesuvius-dec2026-progress-prize), December 2026.** Far fewer false
+  alarms on blank papyrus (81.2% down to 5.0%), with several changes made at once, so the share due to negatives is unknown.
+
+We found no earlier test of reversed backs against ink labels. We searched Hugging Face, GitHub and the prize pages on
+24 December 2026, not exhaustively.
+
 ## What we did
 
 - Started from [Argus V3](https://huggingface.co/ruiconte/argus-v3) and trained for 1,000 steps on 16 labelled sheets.
