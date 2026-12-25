@@ -2,10 +2,23 @@
 
 Does training an ink model on the blank backs of Herculaneum papyrus make it mark less false ink on the written side?
 
-**Status: work in progress.** We hoped to build a quieter model this way. With one seed, no setting beat Argus V3 on the
-validation sheets ([docs/gate2.md](docs/gate2.md)). We are repeating the main settings with more seeds for a
-[study](docs/study.md). The rules are in [docs/protocol.md](docs/protocol.md), and our scoring reproduces the
-[published baselines](docs/gate1.md).
+**No, not in any setting we tried.** We trained Argus V3 further with 0%, 10%, 25% or 50% blank backs, three seeds each, and scored
+the 12 models once on five test sheets:
+
+| Backs in training | False ink on the written side | Difference from no backs |
+|---|---|---|
+| none | 26.3% | |
+| 10% | 26.3% | no clear difference |
+| 25% | 26.8% | +0.5 points, only just past our rule |
+| 50% | 28.3% | +2.1 points, worse in all three seeds |
+
+False ink is the share of blank papyrus marked as ink at the level that finds 80% of the labelled ink. Argus V3 itself scores 25.7%.
+The blank side did go quiet, so a quiet back is not evidence of a better model.
+
+![False ink for every seed](docs/seeds.svg)
+
+Read [the study](docs/study.md) for the pictures, every score and the limits. The [rules](docs/protocol.md) are dated and say what was
+already known when each was written. Our scoring reproduces the [published baselines](docs/gate1.md).
 
 ```bash
 uv sync

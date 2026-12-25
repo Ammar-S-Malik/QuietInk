@@ -1,7 +1,10 @@
 # What training on blank backs does to an ink model
 
-**Draft.** `[?]` marks a number still to be measured. We set out to build a quieter ink model this way. No setting met the
-rules we had fixed beforehand ([gate2.md](gate2.md)), so this reports what we measured instead. The rules for the repeated
+**In short: blank backs did not make the written side quieter, in any setting we tried. With half of each batch blank backs, false
+ink on the test sheets went up in all three seeds, by 2.1 points on average.** The blank side did go quiet, so a quiet back is not
+evidence of a better model.
+
+We set out to build a quieter ink model this way. No setting met the rules we had fixed beforehand ([gate2.md](gate2.md)), so this reports what we measured instead. The rules for the repeated
 runs are in [protocol.md](protocol.md), under "The backup study".
 
 ## The question
@@ -104,16 +107,73 @@ against 21.0%) and higher on ag896 (32.6% against 31.0%). Anyone who wants the q
 
 ### Our models on the test sheets
 
-[?] Not scored yet.
+The 12 protected models, frozen first (checksums in [frozen.json](../frozen.json)), then scored once with eight passes. Averages
+over the five sheets:
+
+| Backs | Seed 0 | Seed 1 | Seed 2 | Average difference from control | By our rule |
+|---|---|---|---|---|---|
+| 0% (control) | 26.5% | 26.3% | 26.0% | | |
+| 10% | 26.3% | 26.7% | 25.8% | +0.0 points | no clear difference |
+| 25% | 26.9% | 27.2% | 26.3% | +0.5 points | more false ink |
+| 50% | 28.2% | 29.0% | 27.8% | +2.1 points | more false ink |
+
+![False ink for every seed, on the validation and the test sheets](seeds.svg)
+
+- **50% backs:** the increase is about five times the control's own gap between seeds (0.4 points). It shows on four of the five
+  sheets; on w00 there is no real change.
+- **25% backs:** this only just passes our rule (0.54 points against a gap of 0.42), and it did not pass on the validation sheets.
+- **No model of ours beats Argus V3's average** (25.7%), including the control. The closest is one seed with 10% backs, at 25.8%.
+
+Every score, as false ink / AUC:
+
+| Model | 841 w00 | 841 ag896 | 841 ag405 | 1447 w058 | 1447 w060 | Average |
+|---|---|---|---|---|---|---|
+| Argus V3 | 11.5% / 0.924 | 31.0% / 0.837 | 21.0% / 0.854 | 25.3% / 0.860 | 39.8% / 0.791 | 25.7% / 0.853 |
+| 0% backs, seed 0 | 11.9% / 0.924 | 30.4% / 0.837 | 21.5% / 0.859 | 26.0% / 0.856 | 42.5% / 0.783 | 26.5% / 0.852 |
+| 0% backs, seed 1 | 12.3% / 0.919 | 30.1% / 0.839 | 20.9% / 0.861 | 26.0% / 0.857 | 42.0% / 0.783 | 26.3% / 0.852 |
+| 0% backs, seed 2 | 12.5% / 0.920 | 29.7% / 0.839 | 21.3% / 0.855 | 25.5% / 0.857 | 41.3% / 0.789 | 26.0% / 0.852 |
+| 10% backs, seed 0 | 12.0% / 0.923 | 29.4% / 0.839 | 21.3% / 0.856 | 25.7% / 0.859 | 43.0% / 0.782 | 26.3% / 0.852 |
+| 10% backs, seed 1 | 11.9% / 0.923 | 31.3% / 0.836 | 21.3% / 0.854 | 26.6% / 0.853 | 42.5% / 0.782 | 26.7% / 0.850 |
+| 10% backs, seed 2 | 11.9% / 0.923 | 28.8% / 0.843 | 20.6% / 0.858 | 25.3% / 0.860 | 42.5% / 0.784 | 25.8% / 0.853 |
+| 25% backs, seed 0 | 12.1% / 0.924 | 31.1% / 0.834 | 21.8% / 0.853 | 25.1% / 0.855 | 44.2% / 0.780 | 26.9% / 0.849 |
+| 25% backs, seed 1 | 12.1% / 0.925 | 32.6% / 0.832 | 21.5% / 0.851 | 26.1% / 0.855 | 43.8% / 0.778 | 27.2% / 0.848 |
+| 25% backs, seed 2 | 11.8% / 0.923 | 30.0% / 0.837 | 21.2% / 0.853 | 26.1% / 0.855 | 42.5% / 0.782 | 26.3% / 0.850 |
+| 50% backs, seed 0 | 11.3% / 0.925 | 32.9% / 0.829 | 22.0% / 0.848 | 27.6% / 0.847 | 47.1% / 0.768 | 28.2% / 0.843 |
+| 50% backs, seed 1 | 12.9% / 0.922 | 34.7% / 0.824 | 23.4% / 0.844 | 27.3% / 0.849 | 46.7% / 0.771 | 29.0% / 0.842 |
+| 50% backs, seed 2 | 11.9% / 0.922 | 32.0% / 0.833 | 22.4% / 0.846 | 26.6% / 0.850 | 46.0% / 0.771 | 27.8% / 0.844 |
+
+### What it looks like
+
+Each picture shows the window with the most labelled ink, at one fixed brightness. PHerc. 1447 w060, from left to right: labels,
+Argus V3, then 0%, 10%, 25% and 50% backs, all seed 0.
+
+![Labels, Argus V3 and our four settings on PHerc. 1447 w060](pictures/ours/1447-w060.png)
+
+Our models look almost the same by eye. The published blank-back model does not. On the same sheet, from left to right: labels,
+Reader V3, and the same model after training with backs.
+
+![Labels, Reader V3 and the blank-back model on PHerc. 1447 w060](pictures/published/1447-w060.png)
+
+The last map looks much cleaner, but the ink has faded along with the background. At the level that finds 80% of the labelled ink,
+it marks more false ink than Reader V3 (46.3% against 42.1%). The other four sheets are in [pictures/](pictures).
 
 ## What it means
 
-[?] To be written from the finished tables, whichever way they point.
+- **Backs did not reduce false ink on the written side.** No setting did so on the validation or the test sheets, in short training
+  runs from Argus V3.
+- **Half backs made it worse on the test sheets.** The validation averages lean the same way but do not pass our rule. A quarter
+  backs may do slight harm; one tenth made no difference we could detect.
+- **A quiet back is not evidence of a better model.** Training on backs lowered the area marked on the validation sheets' blank
+  sides in every seed, while the written side got no quieter. Models trained this way need to be scored against ink labels.
+- **Compare maps at equal recall, not by eye.** A map can look cleaner because everything in it is dimmer.
+
+This does not show that backs can never help. We tested one way of mixing them in, and the limits below matter.
 
 ## Limits
 
-- Three seeds at most, and one for the unprotected settings. The control's own score moves between checkpoints by about as much as the settings differ, so small
-  differences may be chance.
+- Three seeds at most, and one for the unprotected settings. Small differences may be chance: three seeds agree by luck one
+  time in four, and we made three comparisons on each set of sheets.
+- We measured the blank side on the validation sheets only, not on the test sheets.
 - The settings do not see identical fronts. Adding backs leaves fewer fronts in a batch and changes which crops are drawn.
 - The backs share one Dice loss with the fronts, which weakens the push against false ink on the written side. Scoring fronts and
   backs separately might behave differently; we did not test it.
@@ -127,4 +187,5 @@ against 21.0%) and higher on ag896 (32.6% against 31.0%). Anyone who wants the q
 ## Credits
 
 The idea: broekzak. Starting model and evaluation recipe: ruiconte. Reader V3, Reader V5 and the training labels: Domenico Russo.
-PHerc. 1447 test sheets: YoussefMoNader. Scans and PHerc. 841 labels: the Vesuvius Challenge (CC BY-NC 4.0).
+PHerc. 1447 test sheets: YoussefMoNader. Scans and PHerc. 841 labels: the Vesuvius Challenge. The pictures here are made from that
+material and are shared under CC BY-NC 4.0. The code is MIT.
