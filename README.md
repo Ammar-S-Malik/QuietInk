@@ -13,6 +13,9 @@ the 12 models once on five test sheets:
 | 50% | 28.3% | +2.1 points, worse in all three seeds |
 
 False ink is the share of blank papyrus marked as ink at the level that finds 80% of the labelled ink. Argus V3 itself scores 25.7%.
+A second recipe followed advice from broekzak: backs from other places, read further from the ink, with their own loss. On two scrolls we had
+never used it made no clear difference (9.7% false ink, control 9.8%, Argus V3 8.4%).
+
 The blank side did go quiet, so a quiet back is not evidence of a better model.
 
 ![False ink for every seed](docs/seeds.svg)
@@ -30,6 +33,8 @@ uv run python -m quietink.decide choose     # apply the rule in the protocol to 
 uv run python -m quietink.sweep --seeds      # the main settings again with two more seeds
 uv run python -m quietink.study              # compare them across seeds
 uv run python -m quietink.checks --out checks.json argus-v3=weights/argus-v3.pth
+uv run python -m quietink.fetch fresh        # the two new scrolls
+uv run python -m quietink.second train       # the second recipe; then freeze, score, result
 uv run pytest                                # made-up data only
 uv sync --extra compare                      # only to score Reader V5 as well
 ```
@@ -47,6 +52,7 @@ Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3),
 - Training on blank backs: [broekzak](https://huggingface.co/broekzak/reader-v3-DR_SL_5050).
 - Starting model and evaluation recipe: [Argus V3](https://github.com/ruiconte/ink-swarm) by ruiconte.
 - Reader V3, the training labels and [Reader V5](https://github.com/DomRusso2/reader-v5) (comparison only, weights CC BY-NC 4.0): Domenico Russo.
+- PHerc. 306B and 846B windows: the [OneSheet Bench](https://github.com/praysimanjuntak/onesheet) by praysimanjuntak, labels by vincentl065 (CC BY-NC 4.0).
 - PHerc. 1447 test sheets: YoussefMoNader (CC BY-NC 4.0). Network, scans and PHerc. 841 labels: the Vesuvius Challenge.
 
 Code: MIT. The pictures in `docs/pictures` are made from Vesuvius Challenge and PHerc. 1447 scans and are shared under CC BY-NC 4.0.

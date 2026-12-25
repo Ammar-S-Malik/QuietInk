@@ -4,6 +4,9 @@
 ink on the test sheets went up in all three seeds, by 2.1 points on average.** The blank side did go quiet, so a quiet back is not
 evidence of a better model.
 
+A second recipe, with backs from other places, read further from the ink and scored separately, made no clear difference
+on two scrolls we had never used.
+
 We set out to build a quieter ink model this way. No setting met the rules we had fixed beforehand ([gate2.md](gate2.md)), so this reports what we measured instead. The rules for the repeated
 runs are in [protocol.md](protocol.md), under "The backup study".
 
@@ -24,7 +27,11 @@ side, where the letters are.
 - **Hard negatives: [bedraggler](https://huggingface.co/bedraggler/vesuvius-dec2026-progress-prize), December 2026.** Far fewer false
   alarms on blank papyrus (81.2% down to 5.0%), with several changes made at once, so the share due to negatives is unknown.
 
-We found no earlier test of reversed backs against ink labels. We searched Hugging Face, GitHub and the prize pages on
+- **Reversed backs with a matched control: unpublished, December 2026.** After our first results, a member of the Vesuvius Challenge
+  Discord told us they had tried backs on their own 3D model against an equally trained control. AUC differed by 0.002, and false ink
+  fell on one of four areas. That agrees with what we found.
+
+We found no published test of reversed backs against ink labels. We searched Hugging Face, GitHub and the prize pages on
 24 December 2026, not exhaustively.
 
 ## What we did
@@ -142,6 +149,65 @@ Every score, as false ink / AUC:
 | 50% backs, seed 1 | 12.9% / 0.922 | 34.7% / 0.824 | 23.4% / 0.844 | 27.3% / 0.849 | 46.7% / 0.771 | 29.0% / 0.842 |
 | 50% backs, seed 2 | 11.9% / 0.922 | 32.0% / 0.833 | 22.4% / 0.846 | 26.6% / 0.850 | 46.0% / 0.771 | 27.8% / 0.844 |
 
+### A second recipe, on two new scrolls
+
+After the results above, broekzak told us two things to avoid: backs of the same letters that are in the batch, and backs read so close
+to the written face that they still contain the ink. Our first recipe did both. We checked the second point on the training sheets.
+On most sheets Argus V3 relies most on the middle layers of its window, and our reversed windows held those same layers.
+
+We fixed new [rules](protocol.md), under "The second attempt", then trained three more seeds. Each batch had the control's 8 fronts plus
+2 backs. The backs came from places of their own, were read 3 to 8 layers further from the ink, never came from PHerc. 172, and had their own loss.
+The saved scans are too thin to reach the blank face itself.
+
+The three models were frozen ([frozen2.json](../frozen2.json)) and scored once on PHerc. 306B and 846B from the
+[OneSheet Bench](https://github.com/praysimanjuntak/onesheet), scrolls we had never used. Each scroll counts equally:
+
+| Model | Seed 0 | Seed 1 | Seed 2 | Average difference from control | By our rule |
+|---|---|---|---|---|---|
+| Argus V3, no extra training | 8.4% | | | | |
+| 0% (control) | 9.3% | 9.6% | 10.3% | | |
+| **Second recipe** | 9.6% | 9.3% | 10.1% | -0.1 points | no clear difference |
+| 10% | 9.1% | 9.7% | 9.0% | -0.5 points | no clear difference |
+| 25% | 9.9% | 10.2% | 9.3% | +0.1 points | no clear difference |
+| 50% | 9.7% | 12.6% | 10.4% | +1.1 points | more false ink |
+
+- **The second recipe failed its test.** Two seeds went down and one went up, all by less than the control's own gap of 1.0 points. We stopped
+  there, as the rules say.
+- **It did no measurable harm either.** On the five test sheets, already used by then, it averages 26.2% false ink against 26.3% for the control.
+- **Its validation sheets' blank sides went quieter again,** in all three seeds (30.2%, 29.0% and 28.3% marked, against 31.4%, 30.8% and 30.0%), with no gain
+  on the written side.
+- **50% backs did worse again,** in all three seeds, though most of the average comes from one of them.
+- **None of our 15 models beats Argus V3 here,** the control included. Short further training made it slightly worse on new scrolls.
+
+Every score, as false ink / AUC:
+
+| Model | 306B ec_11 | 306B w074 | 846B z11 | Average |
+|---|---|---|---|---|
+| Argus V3 | 5.2% / 0.969 | 4.7% / 0.968 | 11.8% / 0.919 | 8.4% / 0.944 |
+| 0% backs, seed 0 | 7.0% / 0.958 | 5.5% / 0.965 | 12.4% / 0.915 | 9.3% / 0.938 |
+| 0% backs, seed 1 | 7.3% / 0.958 | 6.1% / 0.960 | 12.6% / 0.916 | 9.6% / 0.938 |
+| 0% backs, seed 2 | 9.3% / 0.951 | 6.8% / 0.957 | 12.6% / 0.915 | 10.3% / 0.935 |
+| Second recipe, seed 0 | 7.7% / 0.955 | 6.0% / 0.962 | 12.4% / 0.917 | 9.6% / 0.938 |
+| Second recipe, seed 1 | 7.1% / 0.960 | 5.5% / 0.964 | 12.3% / 0.919 | 9.3% / 0.940 |
+| Second recipe, seed 2 | 8.7% / 0.954 | 6.2% / 0.960 | 12.8% / 0.915 | 10.1% / 0.936 |
+| 10% backs, seed 0 | 6.7% / 0.961 | 5.4% / 0.965 | 12.2% / 0.916 | 9.1% / 0.939 |
+| 10% backs, seed 1 | 7.4% / 0.957 | 6.2% / 0.961 | 12.6% / 0.916 | 9.7% / 0.938 |
+| 10% backs, seed 2 | 6.4% / 0.962 | 5.7% / 0.962 | 11.9% / 0.918 | 9.0% / 0.940 |
+| 25% backs, seed 0 | 8.2% / 0.951 | 6.9% / 0.958 | 12.3% / 0.917 | 9.9% / 0.936 |
+| 25% backs, seed 1 | 8.6% / 0.950 | 7.3% / 0.954 | 12.5% / 0.916 | 10.2% / 0.934 |
+| 25% backs, seed 2 | 7.3% / 0.959 | 5.3% / 0.966 | 12.2% / 0.919 | 9.3% / 0.941 |
+| 50% backs, seed 0 | 6.9% / 0.958 | 6.6% / 0.960 | 12.6% / 0.919 | 9.7% / 0.939 |
+| 50% backs, seed 1 | 13.3% / 0.930 | 9.6% / 0.946 | 13.7% / 0.914 | 12.6% / 0.926 |
+| 50% backs, seed 2 | 9.2% / 0.946 | 7.2% / 0.956 | 12.7% / 0.918 | 10.4% / 0.934 |
+
+The second recipe on the five used test sheets:
+
+| Model | 841 w00 | 841 ag896 | 841 ag405 | 1447 w058 | 1447 w060 | Average |
+|---|---|---|---|---|---|---|
+| Second recipe, seed 0 | 11.8% / 0.925 | 31.5% / 0.835 | 21.0% / 0.859 | 25.7% / 0.858 | 42.3% / 0.785 | 26.5% / 0.852 |
+| Second recipe, seed 1 | 11.7% / 0.923 | 29.8% / 0.839 | 20.9% / 0.858 | 25.7% / 0.859 | 42.1% / 0.786 | 26.0% / 0.853 |
+| Second recipe, seed 2 | 12.2% / 0.922 | 29.9% / 0.837 | 21.5% / 0.853 | 25.9% / 0.856 | 41.7% / 0.789 | 26.2% / 0.852 |
+
 ### What it looks like
 
 Each picture shows the window with the most labelled ink, at one fixed brightness. PHerc. 1447 w060, from left to right: labels,
@@ -159,24 +225,28 @@ it marks more false ink than Reader V3 (46.3% against 42.1%). The other four she
 
 ## What it means
 
-- **Backs did not reduce false ink on the written side.** No setting did so on the validation or the test sheets, in short training
+- **Backs did not reduce false ink on the written side.** No setting did so by our rule, on any set of sheets, in short training
   runs from Argus V3.
+- **How the backs are made matters less than we hoped.** Fixing the likeliest flaws did not make them useful.
 - **Half backs made it worse on the test sheets.** The validation averages lean the same way but do not pass our rule. A quarter
   backs may do slight harm; one tenth made no difference we could detect.
 - **A quiet back is not evidence of a better model.** Training on backs lowered the area marked on the validation sheets' blank
   sides in every seed, while the written side got no quieter. Models trained this way need to be scored against ink labels.
 - **Compare maps at equal recall, not by eye.** A map can look cleaner because everything in it is dimmer.
 
-This does not show that backs can never help. We tested one way of mixing them in, and the limits below matter.
+This does not show that backs can never help. We tested two recipes, and the limits below matter.
 
 ## Limits
 
 - Three seeds at most, and one for the unprotected settings. Small differences may be chance: three seeds agree by luck one
   time in four, and we made three comparisons on each set of sheets.
 - We measured the blank side on the validation sheets only, not on the test sheets.
-- The settings do not see identical fronts. Adding backs leaves fewer fronts in a batch and changes which crops are drawn.
-- The backs share one Dice loss with the fronts, which weakens the push against false ink on the written side. Scoring fronts and
-  backs separately might behave differently; we did not test it.
+- In the first recipe the settings do not see identical fronts. Adding backs leaves fewer fronts in a batch and changes which crops are drawn.
+- In the first recipe the backs share one Dice loss with the fronts, which weakens the push against false ink on the written side. The
+  second recipe changed this together with the choice and depth of the backs, and used 2 backs in 10
+  patches, a share that did little harm before, so it cannot show whether any one change helped.
+- The second recipe's backs are only partly deeper. Backs read at the true blank face, from thicker scans, are untested.
+- The two new scrolls are three windows, and their labels were partly made with the help of models.
 - Not every back is a clean negative. On two training sheets of PHerc. 172, Argus V3 still finds the ink from behind (AUC 0.81 and
   0.84), so "no ink" is partly a wrong label there.
 - Three validation sheets. Reader V3, which Argus V3 was built from, trained on them, so their scores are flattering, and further training may undo that advantage.
@@ -187,5 +257,5 @@ This does not show that backs can never help. We tested one way of mixing them i
 ## Credits
 
 The idea: broekzak. Starting model and evaluation recipe: ruiconte. Reader V3, Reader V5 and the training labels: Domenico Russo.
-PHerc. 1447 test sheets: YoussefMoNader. Scans and PHerc. 841 labels: the Vesuvius Challenge. The pictures here are made from that
+PHerc. 1447 test sheets: YoussefMoNader. PHerc. 306B and 846B windows: the OneSheet Bench by praysimanjuntak, with labels by vincentl065. Scans and PHerc. 841 labels: the Vesuvius Challenge. The pictures here are made from that
 material and are shared under CC BY-NC 4.0. The code is MIT.

@@ -1,0 +1,12 @@
+{
+ "checkpoints": [
+  "runs\\second\\deep-backs-seed0\\step01000.pth",
+  "runs\\second\\deep-backs-seed1\\step01000.pth",
+  "runs\\second\\deep-backs-seed2\\step01000.pth"
+ ],
+ "sha256": [
+  "70637aa7b4363859cdb07610d11c8839323d7467f6571b8ba3fd89080f475a02",
+  "11dce93649ba72dcfe49b45b480158845b8be7bb40cdb5fe09b00619e2b88891",
+  "6136f2bb3d2675100c653363e6edd71a991d131a949fcc1c852129df33dbafd7"
+ ]
+}
