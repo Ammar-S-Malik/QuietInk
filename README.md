@@ -49,4 +49,4 @@ Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3),
 - Reader V3, the training labels and [Reader V5](https://github.com/DomRusso2/reader-v5) (comparison only, weights CC BY-NC 4.0): Domenico Russo.
 - PHerc. 1447 test sheets: YoussefMoNader (CC BY-NC 4.0). Network, scans and PHerc. 841 labels: the Vesuvius Challenge.
 
-Code: MIT.
+Code: MIT. The pictures in `docs/pictures` are made from Vesuvius Challenge and PHerc. 1447 scans and are shared under CC BY-NC 4.0.
