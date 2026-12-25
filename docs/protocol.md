@@ -52,3 +52,18 @@ Three sheets and 24 candidates make the winner's validation score flattering; on
 
 The winner is then trained with seeds 0, 1 and 2 (seed 0 is the run we already have), stopped at the same step of the same
 schedule. "The same result across three seeds" means that rules 1 and 2 hold for each seed on its own.
+
+## The backup study
+
+Added on 24 December 2026, after Gate 2 failed ([gate2.md](gate2.md)) and before any run with seed 1 or 2. The seed 0 results
+were already known when this was written. The rules above are unchanged.
+
+1. **Runs.** The no-backs control and the 10%, 25% and 50% settings, all with protection, are trained again with seeds 1 and 2.
+   The unprotected settings keep one seed and are reported as such.
+2. **Which step.** Step 1,000 of every run. No step is picked by its score.
+3. **What is compared.** False ink averaged over the sheets, each setting minus the control with the same seed.
+4. **What we may say.** "More" or "less" false ink only if all three seeds point the same way *and* the average difference is
+   larger than the gap between the control's own best and worst seed. Otherwise: "no clear difference". Three seeds agreeing by
+   chance alone is not rare (1 in 4), so even a clear result is modest evidence.
+5. **Test sheets.** The 12 models are scored on the five test sheets once, all together, with the same eight passes as the
+   baselines, after their checksums are frozen. Every score is published. Nothing is trained or changed afterwards.
