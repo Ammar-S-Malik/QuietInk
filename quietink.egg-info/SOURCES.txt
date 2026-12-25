@@ -1,6 +1,0 @@
-pyproject.toml
-quietink.egg-info/PKG-INFO
-quietink.egg-info/SOURCES.txt
-quietink.egg-info/dependency_links.txt
-quietink.egg-info/requires.txt
-quietink.egg-info/top_level.txt
