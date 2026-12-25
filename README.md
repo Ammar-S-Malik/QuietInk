@@ -2,6 +2,13 @@
 
 Does training an ink model on the blank backs of Herculaneum papyrus make it mark less false ink on the written side?
 
+**If you train ink models:**
+
+- **Don't make half of each batch blank backs if you care about the fainter ink.** In our runs that added false ink once the model had to
+  find more than about half of the labelled ink. 10% to 25% brought no gain we could detect.
+- **Don't judge a model by how quiet its blank side is.** Ours went quieter there without getting better on the written side.
+- **Always train a copy without the backs for just as long.** Extra training alone changed the scores.
+
 **No, not in any setting we tried.** We trained Argus V3 further with 0%, 10%, 25% or 50% blank backs, three seeds each, and scored
 the 12 models once on five test sheets:
 
