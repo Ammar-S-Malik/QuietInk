@@ -1,0 +1,18 @@
+{
+ "checkpoints": [
+  "runs\\reader\\backs00-seed0\\step01000.pth",
+  "runs\\reader\\backs50-seed0\\step01000.pth",
+  "runs\\reader\\backs00-seed1\\step01000.pth",
+  "runs\\reader\\backs50-seed1\\step01000.pth",
+  "runs\\reader\\backs00-seed2\\step01000.pth",
+  "runs\\reader\\backs50-seed2\\step01000.pth"
+ ],
+ "sha256": [
+  "393743aafcff3450574660329fbd8a013651442b55c2cb7af66477b58482abcc",
+  "3cdd8621000c0157f851cc68479394ea93ad66bee1f3955aed7dc3ecba215b9b",
+  "13ae34f08b0e055e36edddff1237cae4c33a72700202bb9ca0fd5d0d32918254",
+  "7ed1e841a2a73df517adc149253bd42b2494219a05866ba0a86aeed800b7ad93",
+  "c5d5152a897660d9b4ed8026812c10b9d4647690d632a30bc697061aa825dc29",
+  "6ca1575b0d552d2a61791c9ad4dd17ae826001484a66b357a7a5b645439d35e8"
+ ]
+}

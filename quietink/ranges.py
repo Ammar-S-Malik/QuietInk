@@ -27,9 +27,15 @@ COMPARISONS = {          # what: (folder on the test sheets, ours, reference)
     "25% backs": (seeds("study-test", "backs25"), seeds("study-test", "backs00")),
     "50% backs": (seeds("study-test", "backs50"), seeds("study-test", "backs00")),
     "published blank-back model against Reader V3": (["runs/gate1-dr/reader-v3-dr"], ["runs/gate1/reader-v3"]),
+    "from Reader V3: 50% backs": (seeds("reader-scores/test", "backs50"), seeds("reader-scores/test", "backs00")),
+    "from Reader V3: no backs against Reader V3 itself": (seeds("reader-scores/test", "backs00"), ["runs/gate1/reader-v3"]),
 }
 FRESH = {n: (seeds("second-fresh", m), seeds("second-fresh", "backs00"))
          for n, m in (("second recipe", "deep-backs"), ("10% backs", "backs10"), ("25% backs", "backs25"), ("50% backs", "backs50"))}
+FRESH |= {
+    "from Reader V3: 50% backs": (seeds("reader-scores/fresh", "backs50"), seeds("reader-scores/fresh", "backs00")),
+    "from Reader V3: no backs against Reader V3 itself": (seeds("reader-scores/fresh", "backs00"), ["runs/reader-scores/fresh/reader-v3"]),
+}
 
 
 def histograms(prob, ink, sup) -> np.ndarray:
@@ -84,7 +90,7 @@ def main() -> None:
     Path("runs/ranges.json").write_text(json.dumps(out, indent=1, default=float))
     for where, rows in out.items():
         for what, r in rows.items():
-            print(f"{where:5s} {what:46s} {100 * r['difference']:+.1f} points [{100 * r['range'][0]:+.1f}, {100 * r['range'][1]:+.1f}]   "
+            print(f"{where:5s} {what:50s} {100 * r['difference']:+.1f} points [{100 * r['range'][0]:+.1f}, {100 * r['range'][1]:+.1f}]   "
                   + "  ".join(f"{s[:10]} {100 * v[0]:+.1f} [{100 * v[1]:+.1f}, {100 * v[2]:+.1f}]" for s, v in r["sheets"].items()))
 
 

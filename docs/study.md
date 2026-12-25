@@ -1,8 +1,8 @@
 # What training on blank backs does to an ink model
 
 **In short: blank backs did not make the written side quieter, in any setting we tried. With half of each batch blank backs, false
-ink on the test sheets went up in all three seeds, by 2.1 points on average.** The blank side did go quiet, so a quiet back is not
-evidence of a better model.
+ink on the test sheets went up in all three seeds, by 2.1 points on average.** The same thing happened from a second starting model, Reader V3, by
+8.0 points. The blank side did go quiet, so a quiet back is not evidence of a better model.
 
 A second recipe, with backs from other places, read further from the ink and scored separately, made no clear difference
 on two scrolls we had never used.
@@ -97,7 +97,7 @@ test sheets, eight passes each:
 |---|---|---|
 | PHerc. 841 w00 | 13.2% / 0.913 | 15.7% / 0.902 |
 | PHerc. 841 ag896 | 33.8% / 0.821 | 33.2% / 0.831 |
-| PHerc. 841 ag405 | 23.7% / 0.850 | 25.5% / 0.840 |
+| PHerc. 841 ag405 | 23.7% / 0.849 | 25.5% / 0.840 |
 | PHerc. 1447 w058 | 28.1% / 0.856 | 29.0% / 0.845 |
 | PHerc. 1447 w060 | 42.1% / 0.775 | 46.3% / 0.761 |
 | **Average** | **28.2% / 0.843** | **29.9% / 0.836** |
@@ -123,9 +123,13 @@ measured both sides of each comparison on the same draw (`quietink.ranges`). The
 | 25% backs | +0.5 (+0.1 to +1.4) | +0.1 (-0.2 to +0.4) |
 | 50% backs | **+2.1 (+1.0 to +3.3)** | **+1.1 (+0.2 to +1.7)** |
 | Second recipe | | -0.1 (-0.3 to +0.1) |
+| 50% backs, starting from Reader V3 | **+8.1 (+5.4 to +11.1)** | **+4.7 (+2.3 to +6.6)** |
 
-- 50% backs is the only setting whose range stays above zero on both sets of sheets. Most of it comes from PHerc. 1447 w060 (+4.7, +2.1 to +7.6) and
+- 50% backs is the only setting whose range stays above zero on both sets of sheets, and it does so from both starting models. From Argus V3, most of it comes from PHerc. 1447 w060 (+4.7, +2.1 to +7.6) and
   PHerc. 841 ag896 (+3.1, -0.0 to +4.9).
+- The [Reader V3 runs](#the-same-test-from-a-second-starting-model) were added to this check after their result was known. It reads maps saved with rounding, so it gives +8.1 where the scores
+  give +8.0.
+- The Reader V3 control against untouched Reader V3: +2.3 (-0.4 to +4.1) on the test sheets, which includes zero, and +4.7 (+1.3 to +6.0) on the two later scrolls.
 - broekzak's published model against Reader V3: +1.8 (-0.3 to +4.0). The range includes zero, so on these sheets alone it is not clearly worse.
 - The ranges cover which patches of papyrus were labelled. They do not cover new seeds, new scrolls or wrong labels, so they are too narrow for those. The
   rule about seeds above still decides what we call a difference: 10% backs on the two later scrolls did not pass it.
@@ -258,11 +262,76 @@ The second recipe on the five used test sheets:
 | Second recipe, seed 1 | 11.7% / 0.923 | 29.8% / 0.839 | 20.9% / 0.858 | 25.7% / 0.859 | 42.1% / 0.786 | 26.0% / 0.853 |
 | Second recipe, seed 2 | 12.2% / 0.922 | 29.9% / 0.837 | 21.5% / 0.853 | 25.9% / 0.856 | 41.7% / 0.789 | 26.2% / 0.852 |
 
+### The same test from a second starting model
+
+Everything above that has a matching control starts from Argus V3, so the harm might have belonged to that start. We trained Reader V3 further,
+with no backs and with 50% backs, three seeds each. The [rules](protocol.md), under "The Reader V3 test", were written before any of these runs. The recipe is as close to
+broekzak's as we could get, but it is not a copy: other training sheets, 256 px patches and our own augmentation. The six models were frozen
+([frozen3.json](../frozen3.json)), then scored once.
+
+**It happened again, and by more.** False ink:
+
+| Sheets | Backs | Seed 0 | Seed 1 | Seed 2 | Average | Average difference from control | By our rule |
+|---|---|---|---|---|---|---|---|
+| Five test sheets (main result) | 0% (control) | 31.2% | 28.7% | 31.6% | 30.5% | | |
+| | 50% | 38.8% | 37.2% | 39.7% | 38.6% | **+8.0 points** | more false ink |
+| PHerc. 306B and 846B | 0% (control) | 15.6% | 14.6% | 17.1% | 15.8% | | |
+| | 50% | 19.8% | 20.9% | 20.6% | 20.4% | **+4.7 points** | more false ink |
+
+- **Every sheet got worse in every seed,** on both sets, and AUC fell too. The differences on the test sheets are +7.5, +8.5 and +8.1 points, against a gap of
+  2.9 points between the control's own seeds. On the two later scrolls they are +4.1, +6.4 and +3.4, against 2.6.
+- **The control is itself worse than untouched Reader V3,** which scores 28.2% on the test sheets and 11.1% on the two later scrolls. This extra
+  training did harm even without backs. The backs added more.
+- **Half backs also means half the fronts.** A batch of 8 has 4 fronts instead of the control's 8. Some of the harm may come from seeing
+  fewer written patches, not from the backs themselves. This test cannot tell the two apart.
+- **These sheets were not fresh.** We had used all of them before. Nothing was chosen by its score on them.
+- **It does not explain broekzak's published model.** This is about the recipe, on our training sheets.
+
+Every score, as false ink / AUC. The five test sheets:
+
+| Model | 841 w00 | 841 ag896 | 841 ag405 | 1447 w058 | 1447 w060 | Average |
+|---|---|---|---|---|---|---|
+| Reader V3 | 13.2% / 0.913 | 33.8% / 0.821 | 23.7% / 0.849 | 28.1% / 0.856 | 42.1% / 0.775 | 28.2% / 0.843 |
+| 0% backs, seed 0 | 19.5% / 0.884 | 32.7% / 0.822 | 27.9% / 0.841 | 30.2% / 0.840 | 45.8% / 0.763 | 31.2% / 0.830 |
+| 0% backs, seed 1 | 17.3% / 0.895 | 30.6% / 0.828 | 24.8% / 0.842 | 27.3% / 0.847 | 43.6% / 0.770 | 28.7% / 0.836 |
+| 0% backs, seed 2 | 22.8% / 0.870 | 33.6% / 0.808 | 29.4% / 0.828 | 27.2% / 0.843 | 44.9% / 0.766 | 31.6% / 0.823 |
+| 50% backs, seed 0 | 22.0% / 0.873 | 37.7% / 0.792 | 44.4% / 0.786 | 35.2% / 0.813 | 54.6% / 0.725 | 38.8% / 0.798 |
+| 50% backs, seed 1 | 23.7% / 0.872 | 38.9% / 0.797 | 41.9% / 0.786 | 31.6% / 0.828 | 50.1% / 0.750 | 37.2% / 0.806 |
+| 50% backs, seed 2 | 24.1% / 0.863 | 42.2% / 0.775 | 39.1% / 0.793 | 36.6% / 0.806 | 56.2% / 0.718 | 39.7% / 0.791 |
+
+The two later scrolls, each counted equally:
+
+| Model | 306B ec_11 | 306B w074 | 846B z11 | Average |
+|---|---|---|---|---|
+| Reader V3 | 8.5% / 0.956 | 7.5% / 0.955 | 14.2% / 0.904 | 11.1% / 0.930 |
+| broekzak's published model | 11.1% / 0.947 | 9.0% / 0.950 | 20.9% / 0.881 | 15.5% / 0.915 |
+| 0% backs, seed 0 | 18.9% / 0.899 | 12.1% / 0.932 | 15.8% / 0.899 | 15.6% / 0.907 |
+| 0% backs, seed 1 | 16.4% / 0.915 | 10.7% / 0.937 | 15.6% / 0.901 | 14.6% / 0.914 |
+| 0% backs, seed 2 | 21.0% / 0.894 | 14.6% / 0.919 | 16.5% / 0.893 | 17.1% / 0.900 |
+| 50% backs, seed 0 | 21.9% / 0.870 | 15.0% / 0.916 | 21.1% / 0.876 | 19.8% / 0.885 |
+| 50% backs, seed 1 | 24.3% / 0.875 | 15.7% / 0.905 | 21.9% / 0.874 | 20.9% / 0.882 |
+| 50% backs, seed 2 | 24.2% / 0.874 | 18.9% / 0.901 | 19.6% / 0.886 | 20.6% / 0.887 |
+
+At a fixed cut-off of 0.5, backs again make the model more cautious. It marks less blank papyrus and finds less of the ink:
+
+| Model | Test sheets: blank marked | Test sheets: ink found | 306B and 846B: blank marked | 306B and 846B: ink found |
+|---|---|---|---|---|
+| 0% backs, seed 0 | 9.9% | 54.8% | 19.1% | 72.5% |
+| 0% backs, seed 1 | 12.0% | 60.7% | 19.7% | 74.5% |
+| 0% backs, seed 2 | 10.4% | 55.5% | 18.2% | 68.3% |
+| 50% backs, seed 0 | 7.5% | 43.7% | 13.4% | 53.3% |
+| 50% backs, seed 1 | 8.8% | 49.8% | 15.1% | 54.3% |
+| 50% backs, seed 2 | 6.9% | 40.9% | 9.6% | 50.3% |
+
+The rules said the validation sheets would not be used, because Reader V3 trained on them. The training script still scores them once at the end of a run.
+Those scores played no part in the result: 35.9%, 37.1% and 37.8% false ink without backs, 40.7%, 38.2% and 39.2% with. The blank side went
+quieter there again (34.5%, 33.9% and 38.0% marked without backs, 18.2%, 19.1% and 16.6% with).
+
 ### Could the labels be to blame?
 
 After reading these results, broekzak suggested that a blank-back model may find real ink the labels miss, or that the labels may be thinner than
 the strokes. We checked on the saved maps of the five test sheets. This check was not planned, and it covers the published models and the 0%, 50% and
-second-recipe runs (`python -m quietink.margins`).
+second-recipe runs from Argus V3 (`python -m quietink.margins`).
 
 **Thin labels** would put the false ink right beside the strokes. Leaving out all blank papyrus within 16 pixels (about 0.15 mm) of labelled
 ink lowers every model's figure but keeps the gaps:
@@ -273,8 +342,10 @@ ink lowers every model's figure but keeps the gaps:
 | The same after training with backs | 30.1% | 25.0% |
 | 0% backs, mean of 3 seeds | 26.3% | 20.7% |
 | 50% backs, mean of 3 seeds | 28.3% | 22.7% |
+| From Reader V3, 0% backs, mean of 3 seeds | 30.5% | 25.1% |
+| From Reader V3, 50% backs, mean of 3 seeds | 38.6% | 34.0% |
 
-**The backs hurt only when the model must find the fainter ink.** False ink at different shares of labelled ink found:
+**The backs hurt most when the model must find the fainter ink.** False ink at different shares of labelled ink found:
 
 | Model | 35% found | 50% found | 65% found | 80% found |
 |---|---|---|---|---|
@@ -282,6 +353,11 @@ ink lowers every model's figure but keeps the gaps:
 | The same after training with backs | 2.9% | 7.1% | 15.0% | 30.1% |
 | 0% backs, mean of 3 seeds | 2.4% | 6.1% | 12.3% | 26.3% |
 | 50% backs, mean of 3 seeds | 2.4% | 6.2% | 13.8% | 28.3% |
+| From Reader V3, 0% backs, mean of 3 seeds | 3.5% | 7.6% | 15.3% | 30.5% |
+| From Reader V3, 50% backs, mean of 3 seeds | 4.1% | 9.7% | 20.5% | 38.6% |
+
+From Argus V3 the gap opens above about half of the ink. From Reader V3 it is already there at half. Those runs were added to both tables later, after
+their result was known.
 
 broekzak's model is indeed more conservative at a fixed cut-off. At 0.5 it marks half as much blank papyrus as Reader V3 (2.7% against 5.3%), but it
 also finds less of the labelled ink (35% against 47%). **Ink missing from the labels** cannot be ruled out this way. It would count as false
@@ -306,15 +382,18 @@ it marks more false ink than Reader V3 (46.3% against 42.1%). The other four she
 ## What it means
 
 - **Backs did not reduce false ink on the written side.** No setting did so by our rule, on any set of sheets, in short training
-  runs from Argus V3.
+  runs from Argus V3 or, with 50% backs, from Reader V3.
 - **How the backs are made matters less than we hoped.** Fixing the likeliest flaws did not make them useful.
-- **Half backs made it worse on the test sheets.** The validation averages lean the same way but do not pass our rule. A quarter
+- **Half backs made it worse on the test sheets, from both starting models:** by 2.1 points from Argus V3 and by 8.0 from Reader V3. So the harm
+  does not belong to one start. How much of it comes from the backs, and how much from halving the fronts, we cannot say. From Argus V3 the
+  validation averages lean the same way but do not pass our rule. A quarter
   backs may do slight harm; one tenth made no difference we could detect.
+- **Extra training is not free.** Reader V3 got worse from our extra training even without backs, so a run with backs needs a control trained for just as long.
 - **A quiet back is not evidence of a better model.** Training on backs lowered the area marked on the validation sheets' blank
   sides in every seed, while the written side got no quieter. Models trained this way need to be scored against ink labels.
 - **Compare maps at equal recall, not by eye.** A map can look cleaner because everything in it is dimmer.
 
-This does not show that backs can never help. We tested two recipes, and the limits below matter.
+This does not show that backs can never help. We tested three recipes, and the limits below matter.
 
 ## Limits
 
@@ -322,7 +401,8 @@ This does not show that backs can never help. We tested two recipes, and the lim
   time in four, and we made three comparisons on each set of sheets.
 - We measured the blank side on the validation sheets only, not on the test sheets.
 - In the first recipe the settings do not see identical fronts. Adding backs leaves fewer fronts in a batch and changes which crops are drawn.
-- In the first recipe the backs share one Dice loss with the fronts, which weakens the push against false ink on the written side. The
+  With 50% backs, there and in the Reader V3 test, a batch has 4 fronts instead of 8. Part of the harm may come from that. A control with 4 fronts and no backs is untested.
+- In the first recipe and the Reader V3 test the backs share one Dice loss with the fronts, which weakens the push against false ink on the written side. The
   second recipe changed this together with the choice and depth of the backs, and used 2 backs in 10
   patches, a share that did little harm before, so it cannot show whether any one change helped.
 - The second recipe's backs are only partly deeper. Backs read at the true blank face, from thicker scans, are untested.
@@ -331,7 +411,10 @@ This does not show that backs can never help. We tested two recipes, and the lim
   0.84), so "no ink" is partly a wrong label there.
 - "False ink" is only as good as the labels. Real ink that a label misses counts as false ink, which could punish a model that finds faint ink.
 - Three validation sheets. Reader V3, which Argus V3 was built from, trained on them, so their scores are flattering, and further training may undo that advantage.
-- One starting model, one training length and one learning rate.
+- Two starting models, and only no backs and 50% backs were tried from the second. Both are close relatives: Argus V3 was built from Reader V3.
+- One training length, and one learning rate for each starting model. The Reader V3 runs used a higher rate and no front protection, so the size of the harm
+  cannot be compared between the two starts.
+- The Reader V3 test used sheets we had already used, and it is not a copy of broekzak's training.
 - The published blank-back model was made for 384 px patches. The main table reads it, and Reader V3, at 256 px, as Argus V3's recipe does; at 384 px the gap remains.
 - A quiet reversed read cannot be used to check a model that was trained on reversed reads. It has learned that answer.
 

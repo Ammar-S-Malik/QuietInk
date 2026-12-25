@@ -2,16 +2,16 @@
 
 Does training an ink model on the blank backs of Herculaneum papyrus make it mark less false ink on the written side?
 
-**No, not in any setting we tried.**
+**No, not in any setting we tried.** With half of each batch blank backs it marked more, from both starting models we tried.
 
 **If you train ink models:**
 
-- **Don't make half of each batch blank backs if you care about the fainter ink.** In our runs that added false ink once the model had to
-  find more than about half of the labelled ink. 10% to 25% brought no gain we could detect.
+- **Don't make half of each batch blank backs if you care about the fainter ink.** That added false ink in all three seeds, whether we
+  started from Argus V3 or from Reader V3. 10% to 25%, tried from Argus V3 only, brought no gain we could detect.
 - **Don't judge a model by how quiet its blank side is if it was trained on backs.** Reading the layers in reverse (`--direction both` in the
   team's [ink tutorial](https://scrollprize.org/tutorial5)) helps to find the written side. It is no longer a fair check for false ink on such a model:
   ours went quieter there without getting better on the written side.
-- **Always train a copy without the backs for just as long.** Extra training alone changed the scores.
+- **Always train a copy without the backs for just as long.** Extra training alone changed the scores, and made Reader V3 worse.
 
 ## The result
 
@@ -29,6 +29,19 @@ False ink is the share of blank papyrus marked as ink at the level that finds 80
 The ranges in brackets are 95% intervals from redrawing blocks of papyrus. On two later scrolls 50% backs did worse again (+1.1 points, 0.2 to 1.7).
 A second recipe followed advice from broekzak: backs from other places, read further from the ink, with their own loss. On two scrolls we had
 never used it made no clear difference (9.7% false ink, control 9.8%, Argus V3 8.4%).
+
+**The same from a second starting model.** We then trained Reader V3 further, with a recipe close to broekzak's, three seeds each:
+
+| Backs in training, from Reader V3 | False ink, five test sheets | False ink, PHerc. 306B and 846B |
+|---|---|---|
+| none | 30.5% | 15.8% |
+| 50% | 38.6%, **+8.0 points** (5.4 to 11.1) | 20.4%, **+4.7 points** (2.3 to 6.6) |
+
+It was worse on every sheet in every seed. The ranges were added after the result was known. Three cautions:
+
+- The copy without backs is itself worse than untouched Reader V3 (28.2% and 11.1%).
+- Half backs leaves 4 written patches in a batch instead of 8, so part of the harm may come from seeing fewer of them.
+- We had used these sheets before.
 
 The blank side did go quiet, so a quiet back is not evidence of a better model.
 
@@ -50,6 +63,7 @@ advantage is gone: both mark about 46% of the blank papyrus in this window.
 ![PHerc. 841 w00: two ink maps, and the same maps at equal ink found](docs/pictures/equal-ink/0841-w00.png)
 
 [All five test sheets](docs/study.md#the-same-comparison-on-every-test-sheet). That model has no matching control, so this does not show that the backs caused it.
+Our [own test from Reader V3](docs/study.md#the-same-test-from-a-second-starting-model) has one, but it is not a copy of that model.
 
 Read [the study](docs/study.md) for the pictures, every score and the limits. The [rules](docs/protocol.md) are dated and say what was
 already known when each was written. Our scoring reproduces the [published baselines](docs/gate1.md).
@@ -67,6 +81,7 @@ uv run python -m quietink.ranges             # error ranges, from saved ink maps
 uv run python -m quietink.checks --out checks.json argus-v3=weights/argus-v3.pth
 uv run python -m quietink.fetch fresh        # the two new scrolls
 uv run python -m quietink.second train       # the second recipe; then freeze, score, result
+uv run python -m quietink.reader_test train  # the test from Reader V3; then freeze, score, result
 uv run pytest                                # made-up data only
 uv sync --extra compare                      # only to score Reader V5 as well
 ```
@@ -77,8 +92,8 @@ Read any rendered surface volume (8-bit zarr, about 9 um) with one command. Add 
 uv run python -m quietink.read sheet.zarr --model weights/argus-v3.pth --out ink.png
 ```
 
-Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3), saved in `weights/`.
-The 15 trained models are on [Hugging Face](https://huggingface.co/arsenics/quietink), for checking the result. None beats Argus V3, so do not use them to read scrolls.
+Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3), saved in `weights/`. The last test starts from `reader-v3.pth`.
+The 15 models trained from Argus V3 are on [Hugging Face](https://huggingface.co/arsenics/quietink), for checking the result. None beats Argus V3, so do not use them to read scrolls.
 
 ## Credits
 
