@@ -1,0 +1,30 @@
+{
+ "checkpoints": [
+  "runs/sweep/backs00-protect/step01000.pth",
+  "runs/seeds/backs00-protect-seed1/step01000.pth",
+  "runs/seeds/backs00-protect-seed2/step01000.pth",
+  "runs/sweep/backs10-protect/step01000.pth",
+  "runs/seeds/backs10-protect-seed1/step01000.pth",
+  "runs/seeds/backs10-protect-seed2/step01000.pth",
+  "runs/sweep/backs25-protect/step01000.pth",
+  "runs/seeds/backs25-protect-seed1/step01000.pth",
+  "runs/seeds/backs25-protect-seed2/step01000.pth",
+  "runs/sweep/backs50-protect/step01000.pth",
+  "runs/seeds/backs50-protect-seed1/step01000.pth",
+  "runs/seeds/backs50-protect-seed2/step01000.pth"
+ ],
+ "sha256": [
+  "6d222312776bf5723d38d18b328ca11df03984f7976b9cc4ed62ca701dcca625",
+  "85455ea1cafed79072eabe7b9e8a508176b3710dda66e7e65d170030b48327e8",
+  "950c2fa1664c9ffa3aed718407c48cb2b4c2403b4a14e9eb8a913852ace7a79e",
+  "052b1821aaf310905fee87a44c119e535d27288f755b1c79c50a8f85cb50cb1a",
+  "fad5c0f521af70f904f90025bb955fc566f88436c8acfc279c8f37f0197c8f2f",
+  "b401e4ed606d5ee85dd5b872e01e18ee244f971da5c69aa51608d3ae5f8db776",
+  "6a63befee24a549b9e950b125d5c6f52967faf7cd1870f12d0455e7cb54c9e66",
+  "a37b88c992c930689ec5242a6da1c7cfdbbb9eb2a303d7e9679cdf212057fddb",
+  "c6c2273dd446e37fc9aca7e4d07e4029fa3d57f382d86b985dee2d32ec8ee72c",
+  "13ace0c693737af56d46ac8ca603c9649618deec6fc3248371961912c6d08fff",
+  "a277ab24ae4cbd79fa5e19f1781e8c7916279e67d6e5a0d05b0df7066f29bff9",
+  "1d75ea06c478b8a001a1e32e3f5ab584b03832cdb915b8c71f894ec0be87e421"
+ ]
+}
