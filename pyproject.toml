@@ -1,7 +1,7 @@
 [project]
 name = "quietink"
 version = "0.1.0"
-description = "An ink-reading model for the Herculaneum scrolls that stays quiet on blank papyrus"
+description = "Does training an ink model on the blank backs of papyrus reduce false ink on the written side?"
 requires-python = ">=3.11"
 dependencies = ["torch", "numpy", "zarr>=3", "numcodecs", "tifffile", "imagecodecs", "pillow", "scipy", "requests"]
 

@@ -1,6 +1,7 @@
 import json
+import xml.etree.ElementTree as ET
 
-from quietink.study import compare, read_scores, read_validation
+from quietink.study import compare, figure, read_scores, read_validation
 
 
 def scores(control, ours):
@@ -31,3 +32,8 @@ def test_reads_runs_and_test_scores(tmp_path):
     f = tmp_path / "scores.json"
     f.write_text(json.dumps({"results": {"argus-v3": {"s": {"false_ink": .1}}, "backs50-seed2": {"s": {"false_ink": .5}}}}))
     assert read_scores(f) == {(0.5, 2): .5}
+
+
+def test_figure_draws_every_seed():
+    svg = figure([("a", scores([.30, .31, .30], [.35, .36, .34]), .299), ("b", scores([.25, .26, .25], [.27, .28]), None)])
+    assert len(ET.fromstring(svg).findall("{*}circle")) == 11 and svg.count("Argus V3") == 1
