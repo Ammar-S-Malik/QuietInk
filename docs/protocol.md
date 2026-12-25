@@ -37,3 +37,18 @@ to compare settings.
 
 Settings compared: 10%, 25% and 50% backs, with and without front protection, plus one run with no backs at all. That
 control shows whether a change comes from the backs or just from more training.
+
+## How the setting is picked
+
+Added on 24 December 2026, after the first run had started but before any validation result existed. `quietink.choose` applies it.
+
+1. Candidates are the six settings with backs, at each saved step (250, 500, 750, 1,000).
+2. A candidate is out if its AUC is more than 0.005 below Argus V3 on any validation sheet.
+3. Of the rest, the one with the lowest false ink, averaged over the three validation sheets, wins.
+4. Gate 2 passes if the winner has less false ink than Argus V3 on average, and its letters look intact.
+
+The no-backs control cannot be picked. If it does as well as the winner, the gain does not come from the backs, and we say so.
+Three sheets and 24 candidates make the winner's validation score flattering; only the test sheets count as evidence.
+
+The winner is then trained with seeds 0, 1 and 2 (seed 0 is the run we already have), stopped at the same step of the same
+schedule. "The same result across three seeds" means that rules 1 and 2 hold for each seed on its own.
