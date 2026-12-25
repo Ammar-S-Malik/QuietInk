@@ -78,6 +78,7 @@ uv run python -m quietink.read sheet.zarr --model weights/argus-v3.pth --out ink
 ```
 
 Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3), saved in `weights/`.
+The 15 trained models are on [Hugging Face](https://huggingface.co/arsenics/quietink), for checking the result. None beats Argus V3, so do not use them to read scrolls.
 
 ## Credits
 
