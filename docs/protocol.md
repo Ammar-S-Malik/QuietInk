@@ -67,3 +67,32 @@ were already known when this was written. The rules above are unchanged.
    chance alone is not rare (1 in 4), so even a clear result is modest evidence.
 5. **Test sheets.** The 12 models are scored on the five test sheets once, all together, with the same eight passes as the
    baselines, after their checksums are frozen. Every score is published. Nothing is trained or changed afterwards.
+
+## The second attempt
+
+Added on 25 December 2026, after the study's validation and test results were known, and before any run described here. People on the
+Vesuvius Challenge Discord pointed out weak spots in our recipe. brak (broekzak), who published the first blank-back models, warned
+that backs of the same patch erase faint ink, and that a back read too close to the written face still contains the ink. The rules above
+are unchanged. The five test sheets have been used, so they cannot decide anything here.
+
+**What we measured first, on training sheets only.** Argus V3 takes most of its ink signal from the middle layers of its 17-layer
+window. Our earlier backs were the same 17 layers reversed, so the ink sat in the middle of patches labelled "no ink". The saved scans
+hold 28 to 33 layers, so a back can be moved 5 to 8 layers away from the ink, not all the way to the blank face. On PHerc. 172, Argus V3
+still finds the ink from behind, wherever the window is.
+
+1. **One recipe, no tuning.** Every batch has the same 8 fronts as the control, in the same order, plus 2 backs, which
+   - come from randomly drawn places of their own, not from the fronts of that batch;
+   - are read as far from the written face as the saved layers allow, moved back by 0 to 2 layers at random;
+   - are never from PHerc. 172;
+   - have their own loss (cross-entropy only), in which a back patch weighs as much as a front patch. Dice sees the fronts only.
+   Front protection, learning rate, 1,000 steps and step 1,000 as the only step reported are as before.
+2. **Control.** The no-backs runs we already have, seeds 0, 1 and 2. They saw exactly those fronts with exactly that loss.
+3. **Fresh scrolls.** PHerc. 306B (two windows) and PHerc. 846B (one window) from the OneSheet Bench by praysimanjuntak. We never trained
+   on them, chose anything on them or scored a model of ours on them. Windows are averaged within a scroll, then the two scrolls equally. Eight
+   passes at 256 px, as before.
+4. **Success** needs both: *less false ink* than the control by the study's rule (all three seeds the same way, and the average
+   difference larger than the control's gap between seeds), and an average AUC no more than 0.005 below the control's on either scroll.
+   Only if the three-seed average also beats Argus V3's false ink may we call it a better model.
+5. **Once.** The three new models are frozen in `frozen2.json`, then scored once, together with the 12 earlier models and Argus V3. Every
+   score is published. The five used test sheets are scored too, reported as already used.
+6. **If it fails, we stop** and report it in the study.
