@@ -65,7 +65,18 @@ for each sheet are in [gate2.md](gate2.md).
 
 ### Three seeds, protected settings
 
-[?] From `python -m quietink.study`.
+Step 1,000, averaged over the same three validation sheets. The first three columns are false ink for each seed.
+
+| Backs | Seed 0 | Seed 1 | Seed 2 | Average difference from control | By our rule |
+|---|---|---|---|---|---|
+| 0% (control) | 30.1% | 30.9% | 29.6% | | |
+| 10% | 31.2% | 29.8% | 31.0% | +0.4 points | no clear difference |
+| 25% | 31.7% | 30.4% | 30.4% | +0.6 points | no clear difference |
+| 50% | 31.4% | 30.7% | 31.0% | +0.8 points | no clear difference |
+
+The control alone moves by 1.3 points between seeds, more than any average difference here. In every setting at least one seed
+went the other way. The blank side is another matter. The area marked there was lower than the control's in every seed of every
+setting: 31.4%, 30.8% and 30.0% for the control against 21.9%, 20.8% and 20.7% with 50% backs.
 
 ### The published blank-back model, scored against ink labels
 
