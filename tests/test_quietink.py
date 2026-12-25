@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import torch
 
-from quietink import compare, data, evaluate, fetch, pictures, score, sweep, train
+from quietink import checks, compare, data, decide, evaluate, fetch, pictures, score, sweep, train
 from quietink.model import InkNet, load_model, save_like
 
 
@@ -205,6 +205,60 @@ def test_sweep_covers_the_protocol_and_skips_finished_runs(tmp_path, monkeypatch
                                "backs50-plain", "backs50-protect"]
     sweep.main([])
     assert len(started) == 7 and "| backs25-protect | 1000 | 20.0% | 0.9000 | 10.0% |" in capsys.readouterr().out
+
+
+def sheets(false_ink, auc=0.9, n=3):
+    return {f"s{i}": {"false_ink": false_ink, "auc": auc} for i in range(n)}
+
+
+def write_run(folder, name, backs, steps):
+    (folder / name).mkdir()
+    (folder / name / "args.json").write_text(json.dumps({"backs": backs}))
+    lines = [{"step": 25, "ink_loss": 1}] + [{"step": s, "val": v | {"mean": {}}} for s, v in steps.items()]
+    (folder / name / "log.jsonl").write_text("\n".join(map(json.dumps, lines)))
+
+
+def test_choice_follows_the_protocol(tmp_path):
+    base = sheets(0.30)
+    lost_on_one = sheets(0.05) | {"s1": {"false_ink": 0.05, "auc": 0.894}}
+    write_run(tmp_path, "control", 0.0, {250: sheets(0.10)})                   # best of all, but it may not be picked
+    write_run(tmp_path, "a", 0.25, {250: sheets(0.25), 500: lost_on_one})
+    write_run(tmp_path, "b", 0.10, {250: sheets(0.28), 500: sheets(0.20, 0.8951)})
+    c = decide.choose(base, tmp_path)
+    assert (c["winner"]["run"], c["winner"]["step"]) == ("b", 500) and c["gate2_numbers"]
+    assert c["control"]["run"] == "control" and len(c["candidates"]) == 5
+    assert not decide.choose(sheets(0.19), tmp_path)["gate2_numbers"]
+
+
+def test_verdict_needs_four_sheets_auc_and_all_three_seeds():
+    base = sheets(0.30, n=5)
+    four = sheets(0.20, n=5) | {"s0": {"false_ink": 0.31, "auc": 0.9}}
+    three = four | {"s1": {"false_ink": 0.31, "auc": 0.9}}
+    dull = sheets(0.20, n=5) | {"s2": {"false_ink": 0.2, "auc": 0.89}}
+    ok = {"argus-v3": base, "reader-v5": three, "seed0": four, "seed1": four, "seed2": four}
+    assert decide.verdict(ok)["numbers_pass"]
+    for bad in (three, dull):
+        assert not decide.verdict(ok | {"seed2": bad})["numbers_pass"]
+    assert not decide.verdict({k: ok[k] for k in ("argus-v3", "seed0", "seed1")})["numbers_pass"]
+
+
+def test_freezing_happens_once_and_opens_the_test_sheets(tmp_path):
+    (tmp_path / "a.pth").write_bytes(b"a")
+    decide.freeze([tmp_path / "a.pth"], tmp_path / "frozen.json")
+    assert evaluate.allowed_on_test(tmp_path / "a.pth", tmp_path / "frozen.json")
+    with pytest.raises(SystemExit):
+        decide.freeze([tmp_path / "a.pth"], tmp_path / "frozen.json")
+
+
+def test_blank_area_keeps_its_distance_and_shuffling_keeps_the_layers(sheet):
+    ink, sup = np.zeros((400, 600), bool), np.ones((400, 600), bool)
+    ink[200:208, 96:104] = sup[:, 590:] = True
+    sup[:, 590:] = False
+    blank = checks.blank_area(ink, sup, clear=160)
+    assert not blank[150:250, :200].any() and not blank[200, :250].any() and blank[0].any() and blank[200, 280:590].all() and not blank[:, 590:].any()
+    seg, _ = sheet
+    a, b = seg.crop(100, 100, 128)[0], checks.Shuffled(seg).crop(100, 100, 128)[0]
+    assert not np.array_equal(a, b) and sorted(x.tobytes() for x in a) == sorted(x.tobytes() for x in b)
 
 
 def test_block_choice_stays_on_the_sheet():

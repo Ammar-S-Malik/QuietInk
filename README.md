@@ -11,6 +11,8 @@ uv run python -m quietink.fetch              # sheets and labels
 uv run python -m quietink.train --out runs/b25-protect --backs 0.25 --protect 1
 uv run python -m quietink.evaluate --role val argus-v3=weights/argus-v3.pth ours=runs/b25-protect/step01000.pth
 uv run python -m quietink.sweep              # every setting in the protocol, then a table
+uv run python -m quietink.decide choose     # apply the rule in the protocol to those runs
+uv run python -m quietink.checks --out checks.json argus-v3=weights/argus-v3.pth
 uv run pytest                                # made-up data only
 uv sync --extra compare                      # only to score Reader V5 as well
 ```

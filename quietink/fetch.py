@@ -1,7 +1,8 @@
-"""Download and prepare every sheet we use.   python -m quietink.fetch [train] [val] [test]
+"""Download and prepare every sheet we use.   python -m quietink.fetch [train] [val] [test] [extra]
 
 train, val  native 8-9 um volumes with domenicor046/reader-v2-labels (MIT), a random share of blocks per sheet
 test        PHerc. 841 (team labels, 2026-09-18) and PHerc. 1447 (YoussefMoNader, CC BY-NC 4.0), whole sheets
+extra       the First Letters segments of PHerc. 343 and 211, already read; no ink labels
 """
 from __future__ import annotations
 
@@ -35,6 +36,11 @@ VAL = ("20260302000001-w050_2026030220", "20250511200236", "20250925212701-auto_
 TRAIN_PER_SCROLL = {"0139": 3, "0814": 3, "0500P2": 3, "0009B": 3, "0343P": 2, "0172": 2}
 SHEETS_841 = {"w00": "20260220213127-w00", "ag896": "20260220214732-auto_grown_20260220144552896",
               "ag405": "20260221022814-auto_grown_20260220174252405"}
+
+WINNERS = {"0343-first-letters": "PHerc0343/segments/20261007213123-concat_w047-w048_R5B2_z9500-11000/surface-volumes/"
+                                 "8.64um-1.2m-116keV-volume-20250521140437.zarr",
+           "0211-first-letters": "PHerc0211/segments/20261028201525-crop1711-lines123-v9/surface-volumes/"
+                                 "9.362um-1.2m-113keV-volume-20250821151803.zarr"}
 
 
 def get(url: str, tries=6) -> bytes | None:
@@ -170,6 +176,25 @@ def fetch_1447(sheet: str) -> None:
                   {"role": "test", "scroll": "1447", "source": base, "layers": "reversed"})
 
 
+def fetch_winner(name: str) -> None:
+    out = SEGMENTS / name
+    if (out / "info.json").exists():
+        return
+    url = S3 + WINNERS[name]
+    shape = json.loads(get(f"{url}/0/.zarray"))["shape"]
+    papyrus = np.zeros(shape[1:], bool)
+
+    def blocks():
+        for y, x, b in read_tiles(url, np.ones((-(-shape[1] // TILE), -(-shape[2] // TILE)), bool)):
+            part = papyrus[y:y + TILE, x:x + TILE]
+            part[:] = b[shape[0] // 2, :part.shape[0], :part.shape[1]] > 0
+            yield y, x, b
+
+    vol = list(blocks())
+    write_segment(out, vol, shape, np.zeros_like(papyrus), papyrus,
+                  {"role": "extra", "scroll": name[:4], "source": url, "layers": "forward"})
+
+
 def main(roles) -> None:
     if not (ROOT / "reader-v2-labels").exists() and set(roles) & {"train", "val"}:
         ROOT.mkdir(exist_ok=True)
@@ -184,6 +209,8 @@ def main(roles) -> None:
             jobs += [(r["segment"], fetch_labelled, (r, role)) for r in labelled_sheets(role)]
     if "test" in roles:
         jobs += [(f"0841-{s}", fetch_841, (s,)) for s in SHEETS_841] + [(f"1447-{s}", fetch_1447, (s,)) for s in ("w058", "w060")]
+    if "extra" in roles:
+        jobs += [(n, fetch_winner, (n,)) for n in WINNERS]
     for name, fn, args in jobs:
         t0 = time.time()
         fn(*args)
@@ -191,4 +218,4 @@ def main(roles) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["val", "train", "test"])
+    main(sys.argv[1:] or ["val", "train", "test", "extra"])
