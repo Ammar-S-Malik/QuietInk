@@ -5,6 +5,9 @@ description = "An ink-reading model for the Herculaneum scrolls that stays quiet
 requires-python = ">=3.11"
 dependencies = ["torch", "numpy", "zarr>=3", "numcodecs", "tifffile", "imagecodecs", "pillow", "scipy", "requests"]
 
+[project.optional-dependencies]
+compare = ["reader-v5"]          # only to score Reader V5 beside our models
+
 [dependency-groups]
 dev = ["pytest"]
 
@@ -22,3 +25,4 @@ explicit = true
 
 [tool.uv.sources]
 torch = { index = "pytorch" }
+reader-v5 = { git = "https://github.com/DomRusso2/reader-v5", rev = "6b9b3d21120c688786dc6e27746963b84d508aae" }

@@ -10,6 +10,7 @@ uv run python -m quietink.fetch              # sheets and labels
 uv run python -m quietink.train --out runs/b25-protect --backs 0.25 --protect 1
 uv run python -m quietink.evaluate --role val argus-v3=weights/argus-v3.pth ours=runs/b25-protect/step01000.pth
 uv run pytest                                # made-up data only
+uv sync --extra compare                      # only to score Reader V5 as well
 ```
 
 Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3), saved in `weights/`.
@@ -18,7 +19,7 @@ Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3),
 
 - Training on blank backs: [broekzak](https://huggingface.co/broekzak/reader-v3-DR_SL_5050).
 - Starting model and evaluation recipe: [Argus V3](https://github.com/ruiconte/ink-swarm) by ruiconte.
-- Reader V3 and the training labels: Domenico Russo.
+- Reader V3, the training labels and [Reader V5](https://github.com/DomRusso2/reader-v5) (comparison only, weights CC BY-NC 4.0): Domenico Russo.
 - PHerc. 1447 test sheets: YoussefMoNader (CC BY-NC 4.0). Network, scans and PHerc. 841 labels: the Vesuvius Challenge.
 
 Code: MIT.

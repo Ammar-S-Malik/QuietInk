@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import torch
 
-from quietink import data, evaluate, fetch, score, train
+from quietink import compare, data, evaluate, fetch, score, train
 from quietink.model import InkNet, load_model, save_like
 
 
@@ -88,6 +88,25 @@ def test_predict_puts_every_pixel_back_where_it_came_from(sheet, tta, reverse):
     layer = (vol[::-1] if reverse else vol)[9].astype(float)
     assert np.corrcoef(out[seg.sup], layer[seg.sup])[0, 1] > 0.9
     assert (out[seg.sup] > 0).all()
+
+
+@pytest.mark.parametrize("passes", [1, 8])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_reader_v5_keeps_place_and_layers(tmp_path, passes, reverse):
+    """Same check for the Reader V5 route: a stand-in returns the middle of its 21 layers (layer 14 of 28)."""
+    pytest.importorskip("reader_v5")
+    seg, vol = made_up_sheet(tmp_path, "s")
+    seg.sup[:300] = False                                      # a supervised part that starts away from the corner
+
+    class Middle(torch.nn.Module):
+        def forward(self, x):
+            assert x.shape[1:] == (1, 21, 384, 384)
+            return x[:, :, 10], x[:, :, 10]
+
+    out = compare.predict_v5(Middle(), seg, passes=passes, reverse=reverse, device="cpu")
+    layer = (vol[::-1] if reverse else vol)[14].astype(float)
+    assert out.shape == seg.shape and np.corrcoef(out[seg.sup], layer[seg.sup])[0, 1] > 0.9
+    assert not out[:50].any()                                  # far outside the supervised part nothing is read
 
 
 def test_backs_per_step_add_up():

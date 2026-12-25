@@ -12,14 +12,15 @@ from pathlib import Path
 
 import numpy as np
 
+from .compare import load_reader_fn
 from .data import ROOT, list_segments
-from .model import load_model
-from .score import metrics, predict
+from .score import metrics
 
 BASELINES = {
     "2d887d2bffaadcefae1507bea269e04e1e79c47a6320cce6071d701b4089bbe3": "Argus V3",
     "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a": "Reader V3",
     "c9104de92b4cc229fea09dfb0f07af7a6aea310ed24f0b0d625e24fa823fb08a": "Reader V3 DR_SL_5050",
+    "f0b95b10be83ffdfc92005646b268266768b5b466205a4969b3ea9554d8ef826": "Reader V5",
 }
 
 
@@ -46,12 +47,12 @@ def main(argv=None) -> None:
     assert segments, f"no {a.role} sheets: run python -m quietink.fetch {a.role}"
     results = {}
     for name, path in models.items():
-        model = load_model(path).cuda().eval()
+        read = load_reader_fn(path, patch=a.patch, tta=a.tta)
         for s in segments:
-            prob = predict(model, s, patch=a.patch, tta=a.tta)
+            prob = read(s)
             row = metrics(prob, s.ink, s.sup)
             if a.back:
-                back = predict(model, s, patch=a.patch, tta=a.tta, reverse=True)
+                back = read(s, reverse=True)
                 row |= {"back_auc": metrics(back, s.ink, s.sup)["auc"], "back_at_half": float((back[s.sup] >= 0.5).mean())}
             results.setdefault(name, {})[s.name] = row
             print(f"{name:14s} {s.name[:34]:34s} " + "  ".join(f"{k} {v:.4f}" for k, v in row.items()), flush=True)
