@@ -1,7 +1,8 @@
 # What training on blank backs does to an ink model
 
-**Draft, written before the results were in.** `[?]` marks a number still to be measured. This is the backup named in the plan:
-it is what we publish if our model does not meet the rules in [protocol.md](protocol.md).
+**Draft.** `[?]` marks a number still to be measured. We set out to build a quieter ink model this way. No setting met the
+rules we had fixed beforehand ([gate2.md](gate2.md)), so this reports what we measured instead. The rules for the repeated
+runs are in [protocol.md](protocol.md), under "The backup study".
 
 ## The question
 
@@ -29,7 +30,8 @@ We found no earlier test of reversed backs against ink labels. We searched Huggi
 - Made 0%, 10%, 25% or 50% of the patches blank backs.
 - Ran each share of backs with and without front protection: a penalty wherever labelled ink scores lower than a frozen copy of
   Argus V3 gives it.
-- Kept everything else the same, including the random seed.
+- Kept everything else the same. Settings are compared at the same random seed.
+- Repeated the control and the three protected settings with two more seeds. The unprotected settings have one seed.
 
 The 0% run is the control. Any change it shows comes from more training, not from backs. It was run with protection only.
 
@@ -43,25 +45,56 @@ Our scoring reproduces the published figures for Argus V3 and Reader V3 on five 
 
 ## Results
 
+### One seed, every setting
+
 | Backs | Protection | False ink, written side | AUC | Blank side marked |
 |---|---|---|---|---|
-| Argus V3, no extra training | | [?] | [?] | [?] |
-| 0% (control) | yes | [?] | [?] | [?] |
-| 10% | yes / no | [?] | [?] | [?] |
-| 25% | yes / no | [?] | [?] | [?] |
-| 50% | yes / no | [?] | [?] | [?] |
+| Argus V3, no extra training | | 29.9% | 0.832 | not measured |
+| 0% (control) | yes | 30.1% | 0.830 | 31.4% |
+| 10% | yes | 31.2% | 0.828 | 29.5% |
+| 10% | no | 33.0% | 0.818 | 24.7% |
+| 25% | yes | 31.7% | 0.826 | 24.3% |
+| 25% | no | 32.5% | 0.820 | 21.2% |
+| 50% | yes | 31.4% | 0.823 | 21.9% |
+| 50% | no | 34.9% | 0.808 | 15.7% |
 
-Step 1,000 of every run, averaged over three validation sheets. "Blank side marked" uses each model's own 80% level.
+Step 1,000 of every run, averaged over three validation sheets. "Blank side marked" uses each model's own 80% level. The scores
+for each sheet are in [gate2.md](gate2.md).
 
-Test sheets: [?]
+![False ink on the written side and area marked on the blank side, by share of backs](backs.svg)
+
+### Three seeds, protected settings
+
+[?] From `python -m quietink.study`.
+
+### The published blank-back model, scored against ink labels
+
+broekzak's `reader-v3-DR_SL_5050` was trained for 1,000 steps from Reader V3 with half of each batch blank backs. On the five
+test sheets, eight passes each:
+
+| Sheet | Reader V3: false ink / AUC | With blank backs: false ink / AUC |
+|---|---|---|
+| PHerc. 841 w00 | 13.2% / 0.913 | 15.7% / 0.902 |
+| PHerc. 841 ag896 | 33.8% / 0.821 | 33.2% / 0.831 |
+| PHerc. 841 ag405 | 23.7% / 0.850 | 25.5% / 0.840 |
+| PHerc. 1447 w058 | 28.1% / 0.856 | 29.0% / 0.845 |
+| PHerc. 1447 w060 | 42.1% / 0.775 | 46.3% / 0.761 |
+| **Average** | **28.2% / 0.843** | **29.9% / 0.836** |
+
+It marks more false ink on four of the five sheets and slightly less on the fifth. There is no matching run without backs, so this
+cannot separate the backs from the extra 1,000 steps. The author described it as a proof of concept.
+
+### Our models on the test sheets
+
+[?] Not scored yet.
 
 ## What it means
 
-[?] To be written from the finished table, whichever way it points.
+[?] To be written from the finished tables, whichever way they point.
 
 ## Limits
 
-- One random seed per setting. The control's own score moves between checkpoints by about as much as the settings differ, so small
+- Three seeds at most, and one for the unprotected settings. The control's own score moves between checkpoints by about as much as the settings differ, so small
   differences may be chance.
 - The settings do not see identical fronts. Adding backs leaves fewer fronts in a batch and changes which crops are drawn.
 - The backs share one Dice loss with the fronts, which weakens the push against false ink on the written side. Scoring fronts and
@@ -70,6 +103,7 @@ Test sheets: [?]
   0.84), so "no ink" is partly a wrong label there.
 - Three validation sheets. Reader V3, which Argus V3 was built from, trained on them, so their scores are flattering, and further training may undo that advantage.
 - One starting model, one training length and one learning rate.
+- The published blank-back model was made for 384 px patches. We read it, and Reader V3, at 256 px, as Argus V3's recipe does.
 - A quiet reversed read cannot be used to check a model that was trained on reversed reads. It has learned that answer.
 
 ## Credits

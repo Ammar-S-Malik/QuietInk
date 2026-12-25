@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 480" font-family="Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#fff;stroke-width:4px}</style>
+<rect width="1070" height="480" fill="#fff"/>
+<text x="60.0" y="36.0" font-size="18" fill="#111" font-weight="bold">What training on blank backs does</text>
+<text x="60.0" y="74.0" font-size="15" fill="#111" font-weight="bold">Written side: blank papyrus marked as ink</text>
+<line x1="60" x2="390" y1="360.0" y2="360.0" stroke="#e4e4e4"/>
+<text x="52.0" y="364.0" font-size="12" fill="#555" text-anchor="end">26%</text>
+<line x1="60" x2="390" y1="315.0" y2="315.0" stroke="#e4e4e4"/>
+<text x="52.0" y="319.0" font-size="12" fill="#555" text-anchor="end">28%</text>
+<line x1="60" x2="390" y1="270.0" y2="270.0" stroke="#e4e4e4"/>
+<text x="52.0" y="274.0" font-size="12" fill="#555" text-anchor="end">30%</text>
+<line x1="60" x2="390" y1="225.0" y2="225.0" stroke="#e4e4e4"/>
+<text x="52.0" y="229.0" font-size="12" fill="#555" text-anchor="end">32%</text>
+<line x1="60" x2="390" y1="180.0" y2="180.0" stroke="#e4e4e4"/>
+<text x="52.0" y="184.0" font-size="12" fill="#555" text-anchor="end">34%</text>
+<line x1="60" x2="390" y1="135.0" y2="135.0" stroke="#e4e4e4"/>
+<text x="52.0" y="139.0" font-size="12" fill="#555" text-anchor="end">36%</text>
+<line x1="60" x2="390" y1="90.0" y2="90.0" stroke="#e4e4e4"/>
+<text x="52.0" y="94.0" font-size="12" fill="#555" text-anchor="end">38%</text>
+<text x="80.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">0%</text>
+<text x="138.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">10%</text>
+<text x="225.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">25%</text>
+<text x="370.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">50%</text>
+<text x="225.0" y="402.0" font-size="12" fill="#555" text-anchor="middle">blank backs in each batch (% of patches)</text>
+<line x1="60" x2="390" y1="273.2" y2="273.2" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="138.0" y1="244.0" x2="225.0" y2="232.2" stroke="#0072B2" stroke-width="2"/>
+<line x1="225.0" y1="232.2" x2="370.0" y2="239.2" stroke="#0072B2" stroke-width="2"/>
+<circle cx="138.0" cy="244.0" r="5" fill="#0072B2"/>
+<circle cx="225.0" cy="232.2" r="5" fill="#0072B2"/>
+<circle cx="370.0" cy="239.2" r="5" fill="#0072B2"/>
+<line x1="138.0" y1="201.6" x2="225.0" y2="214.1" stroke="#D55E00" stroke-width="2"/>
+<line x1="225.0" y1="214.1" x2="370.0" y2="160.1" stroke="#D55E00" stroke-width="2"/>
+<rect x="133.5" y="197.1" width="9" height="9" fill="#D55E00"/>
+<rect x="220.5" y="209.6" width="9" height="9" fill="#D55E00"/>
+<rect x="365.5" y="155.6" width="9" height="9" fill="#D55E00"/>
+<path d="M80.0 260.1l7 7l-7 7l-7 -7z" fill="#111"/>
+<text x="73.0" y="254.1" font-size="13" fill="#111" class="halo">no backs</text>
+<text x="381.0" y="164.1" font-size="13" fill="#D55E00" class="halo">without protection</text>
+<text x="381.0" y="243.2" font-size="13" fill="#0072B2" class="halo">with protection</text>
+<text x="398.0" y="277.2" font-size="13" fill="#555" class="halo">Argus V3</text>
+<text x="590.0" y="74.0" font-size="15" fill="#111" font-weight="bold">Blank side: area marked as ink</text>
+<line x1="590" x2="920" y1="360.0" y2="360.0" stroke="#e4e4e4"/>
+<text x="582.0" y="364.0" font-size="12" fill="#555" text-anchor="end">10%</text>
+<line x1="590" x2="920" y1="315.0" y2="315.0" stroke="#e4e4e4"/>
+<text x="582.0" y="319.0" font-size="12" fill="#555" text-anchor="end">15%</text>
+<line x1="590" x2="920" y1="270.0" y2="270.0" stroke="#e4e4e4"/>
+<text x="582.0" y="274.0" font-size="12" fill="#555" text-anchor="end">20%</text>
+<line x1="590" x2="920" y1="225.0" y2="225.0" stroke="#e4e4e4"/>
+<text x="582.0" y="229.0" font-size="12" fill="#555" text-anchor="end">25%</text>
+<line x1="590" x2="920" y1="180.0" y2="180.0" stroke="#e4e4e4"/>
+<text x="582.0" y="184.0" font-size="12" fill="#555" text-anchor="end">30%</text>
+<line x1="590" x2="920" y1="135.0" y2="135.0" stroke="#e4e4e4"/>
+<text x="582.0" y="139.0" font-size="12" fill="#555" text-anchor="end">35%</text>
+<line x1="590" x2="920" y1="90.0" y2="90.0" stroke="#e4e4e4"/>
+<text x="582.0" y="94.0" font-size="12" fill="#555" text-anchor="end">40%</text>
+<text x="610.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">0%</text>
+<text x="668.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">10%</text>
+<text x="755.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">25%</text>
+<text x="900.0" y="380.0" font-size="12" fill="#555" text-anchor="middle">50%</text>
+<text x="755.0" y="402.0" font-size="12" fill="#555" text-anchor="middle">blank backs in each batch (% of patches)</text>
+<line x1="668.0" y1="184.7" x2="755.0" y2="231.3" stroke="#0072B2" stroke-width="2"/>
+<line x1="755.0" y1="231.3" x2="900.0" y2="253.3" stroke="#0072B2" stroke-width="2"/>
+<circle cx="668.0" cy="184.7" r="5" fill="#0072B2"/>
+<circle cx="755.0" cy="231.3" r="5" fill="#0072B2"/>
+<circle cx="900.0" cy="253.3" r="5" fill="#0072B2"/>
+<line x1="668.0" y1="227.9" x2="755.0" y2="259.1" stroke="#D55E00" stroke-width="2"/>
+<line x1="755.0" y1="259.1" x2="900.0" y2="308.8" stroke="#D55E00" stroke-width="2"/>
+<rect x="663.5" y="223.4" width="9" height="9" fill="#D55E00"/>
+<rect x="750.5" y="254.6" width="9" height="9" fill="#D55E00"/>
+<rect x="895.5" y="304.3" width="9" height="9" fill="#D55E00"/>
+<path d="M610.0 160.0l7 7l-7 7l-7 -7z" fill="#111"/>
+<text x="603.0" y="154.0" font-size="13" fill="#111" class="halo">no backs</text>
+<text x="911.0" y="257.3" font-size="13" fill="#0072B2" class="halo">with protection</text>
+<text x="911.0" y="312.8" font-size="13" fill="#D55E00" class="halo">without protection</text>
+<text x="60.0" y="440.0" font-size="12" fill="#333" >Both at the level that finds 80% of the labelled ink. Lower is quieter. The no-backs control has protection on.</text>
+<text x="60.0" y="460.0" font-size="12" fill="#333" >One seed, three validation sheets, step 1000 only. The axes are cut to the data, not drawn from zero.</text>
+</svg>
