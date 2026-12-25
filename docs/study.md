@@ -103,7 +103,14 @@ test sheets, eight passes each:
 | **Average** | **28.2% / 0.843** | **29.9% / 0.836** |
 
 It marks more false ink on four of the five sheets and slightly less on the fifth. There is no matching run without backs, and its author
-notes that it also saw more labels, so this cannot separate the backs from the rest of the extra training. The author described it as a proof of concept.
+told us it also saw more labels than Reader V3 (its model card says the same training set), so this cannot separate the backs from the rest of the extra training. The author described it as a proof of concept.
+
+At a fixed cut-off of 0.5 the order flips: it marks 2.7% of the blank papyrus against 5.3%, and finds 35% of the labelled ink
+against 47%. It is more cautious, so its cut-off has to drop further before it finds 80% of the ink.
+
+It was made for 384 px patches and the table reads both models at 256 px. After its author questioned the result, we read both again
+at 384 px, eight passes: 28.8% false ink for Reader V3 and 31.1% with blank backs, worse on the same four sheets. So the patch
+size does not explain the gap.
 
 ### For reference: Reader V5
 
@@ -282,7 +289,7 @@ This does not show that backs can never help. We tested two recipes, and the lim
 - "False ink" is only as good as the labels. Real ink that a label misses counts as false ink, which could punish a model that finds faint ink.
 - Three validation sheets. Reader V3, which Argus V3 was built from, trained on them, so their scores are flattering, and further training may undo that advantage.
 - One starting model, one training length and one learning rate.
-- The published blank-back model was made for 384 px patches. We read it, and Reader V3, at 256 px, as Argus V3's recipe does.
+- The published blank-back model was made for 384 px patches. The main table reads it, and Reader V3, at 256 px, as Argus V3's recipe does; at 384 px the gap remains.
 - A quiet reversed read cannot be used to check a model that was trained on reversed reads. It has learned that answer.
 
 ## Credits
