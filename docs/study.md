@@ -102,8 +102,8 @@ test sheets, eight passes each:
 | PHerc. 1447 w060 | 42.1% / 0.775 | 46.3% / 0.761 |
 | **Average** | **28.2% / 0.843** | **29.9% / 0.836** |
 
-It marks more false ink on four of the five sheets and slightly less on the fifth. There is no matching run without backs, so this
-cannot separate the backs from the extra 1,000 steps. The author described it as a proof of concept.
+It marks more false ink on four of the five sheets and slightly less on the fifth. There is no matching run without backs, and its author
+notes that it also saw more labels, so this cannot separate the backs from the rest of the extra training. The author described it as a proof of concept.
 
 ### For reference: Reader V5
 
@@ -208,6 +208,36 @@ The second recipe on the five used test sheets:
 | Second recipe, seed 1 | 11.7% / 0.923 | 29.8% / 0.839 | 20.9% / 0.858 | 25.7% / 0.859 | 42.1% / 0.786 | 26.0% / 0.853 |
 | Second recipe, seed 2 | 12.2% / 0.922 | 29.9% / 0.837 | 21.5% / 0.853 | 25.9% / 0.856 | 41.7% / 0.789 | 26.2% / 0.852 |
 
+### Could the labels be to blame?
+
+After reading these results, broekzak suggested that a blank-back model may find real ink the labels miss, or that the labels may be thinner than
+the strokes. We checked on the saved maps of the five test sheets. This check was not planned, and it covers the published models and the 0%, 50% and
+second-recipe runs (`python -m quietink.margins`).
+
+**Thin labels** would put the false ink right beside the strokes. Leaving out all blank papyrus within 16 pixels (about 0.15 mm) of labelled
+ink lowers every model's figure but keeps the gaps:
+
+| Model | False ink, all blank papyrus | More than 16 px from labelled ink |
+|---|---|---|
+| Reader V3 | 28.2% | 23.0% |
+| The same after training with backs | 30.1% | 25.0% |
+| 0% backs, mean of 3 seeds | 26.3% | 20.7% |
+| 50% backs, mean of 3 seeds | 28.3% | 22.7% |
+
+**The backs hurt only when the model must find the fainter ink.** False ink at different shares of labelled ink found:
+
+| Model | 35% found | 50% found | 65% found | 80% found |
+|---|---|---|---|---|
+| Reader V3 | 2.8% | 6.4% | 13.5% | 28.2% |
+| The same after training with backs | 2.9% | 7.1% | 15.0% | 30.1% |
+| 0% backs, mean of 3 seeds | 2.4% | 6.1% | 12.3% | 26.3% |
+| 50% backs, mean of 3 seeds | 2.4% | 6.2% | 13.8% | 28.3% |
+
+broekzak's model is indeed more conservative at a fixed cut-off. At 0.5 it marks half as much blank papyrus as Reader V3 (2.7% against 5.3%), but it
+also finds less of the labelled ink (35% against 47%). **Ink missing from the labels** cannot be ruled out this way. It would count as false
+ink here, and only someone looking at the marks can tell. The maps were saved with rounding, so a figure can differ slightly from the
+tables above (30.1% here, 29.9% there).
+
 ### What it looks like
 
 Each picture shows the window with the most labelled ink, at one fixed brightness. PHerc. 1447 w060, from left to right: labels,
@@ -249,6 +279,7 @@ This does not show that backs can never help. We tested two recipes, and the lim
 - The two new scrolls are three windows, and their labels were partly made with the help of models.
 - Not every back is a clean negative. On two training sheets of PHerc. 172, Argus V3 still finds the ink from behind (AUC 0.81 and
   0.84), so "no ink" is partly a wrong label there.
+- "False ink" is only as good as the labels. Real ink that a label misses counts as false ink, which could punish a model that finds faint ink.
 - Three validation sheets. Reader V3, which Argus V3 was built from, trained on them, so their scores are flattering, and further training may undo that advantage.
 - One starting model, one training length and one learning rate.
 - The published blank-back model was made for 384 px patches. We read it, and Reader V3, at 256 px, as Argus V3's recipe does.
