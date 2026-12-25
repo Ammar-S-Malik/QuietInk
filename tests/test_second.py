@@ -55,3 +55,25 @@ def test_saving_memory_changes_nothing():
         grads.append((out.detach(), [p.grad.clone() for p in model.parameters()]))
     assert torch.allclose(grads[0][0], grads[1][0], atol=1e-5)
     assert all(torch.allclose(a, b, atol=1e-5) for a, b in zip(grads[0][1], grads[1][1]))
+
+
+@pytest.mark.parametrize("ours, auc, argus, success, better", [
+    ((0.20, 0.21, 0.19), 0.90, 0.25, True, True),          # clearly quieter than the control and than Argus V3
+    ((0.20, 0.21, 0.19), 0.90, 0.15, True, False),         # quieter than the control only
+    ((0.20, 0.21, 0.19), 0.89, 0.25, False, False),        # loses too much AUC
+    ((0.20, 0.31, 0.19), 0.90, 0.25, False, False),        # one seed goes the other way
+    ((0.295, 0.30, 0.285), 0.90, 0.25, False, False),      # smaller than the control's own spread
+])
+def test_second_attempt_follows_its_rules(ours, auc, argus, success, better):
+    from quietink import second
+
+    def model(v, a=0.90):       # the two windows of one scroll together count as much as the other scroll
+        return {"0306B-a": {"false_ink": v - 0.1, "auc": a}, "0306B-b": {"false_ink": v + 0.1, "auc": a}, "0846B-c": {"false_ink": v, "auc": a}}
+
+    r = {"argus-v3": model(argus)}
+    for s, control in enumerate((0.30, 0.31, 0.29)):
+        r |= {f"backs00-seed{s}": model(control), f"deep-backs-seed{s}": model(ours[s], auc)}
+    out = second.result(r)
+    assert (out["success"], out["better_model"]) == (success, better)
+    assert out["false_ink"] == pytest.approx(sum(ours) / 3)
+    assert "deep-backs-seed2" in second.table(r)
