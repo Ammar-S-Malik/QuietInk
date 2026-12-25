@@ -29,6 +29,15 @@ never used it made no clear difference (9.7% false ink, control 9.8%, Argus V3 8
 
 The blank side did go quiet, so a quiet back is not evidence of a better model.
 
+## A cleaner map is not always a better one
+
+![Two ink maps of the same papyrus, and the same maps compared at equal ink found](docs/pictures/trap.png)
+
+PHerc. 1447 w060, in the window with the most labelled ink. On the right is broekzak's published proof of concept: Reader V3 trained further
+with blank backs. Its map looks much cleaner (top). But it is more cautious about everything, faint ink included. Set both models to find 80% of
+the sheet's labelled ink and the difference is gone (bottom): in this window both mark about 46% of the blank papyrus. Over the whole sheet the
+model on the right marks a little more, 46% against 42%. It has no matching control, so this does not show that the backs caused it.
+
 ![False ink for every seed](docs/seeds.svg)
 
 Read [the study](docs/study.md) for the pictures, every score and the limits. The [rules](docs/protocol.md) are dated and say what was

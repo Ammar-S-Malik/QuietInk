@@ -103,7 +103,7 @@ test sheets, eight passes each:
 | **Average** | **28.2% / 0.843** | **29.9% / 0.836** |
 
 It marks more false ink on four of the five sheets and slightly less on the fifth. There is no matching run without backs, and its author
-told us it also saw more labels than Reader V3 (its model card says the same training set), so this cannot separate the backs from the rest of the extra training. The author described it as a proof of concept.
+told us it also saw more labels than Reader V3 (its model card says the same training set, and both checkpoints list the same 99 segments), so this cannot separate the backs from the rest of the extra training. The author described it as a proof of concept.
 
 At a fixed cut-off of 0.5 the order flips: it marks 2.7% of the blank papyrus against 5.3%, and finds 35% of the labelled ink
 against 47%. It is more cautious, so its cut-off has to drop further before it finds 80% of the ink.
