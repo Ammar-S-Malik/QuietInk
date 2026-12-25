@@ -27,6 +27,13 @@ def keeps_auc(ours: dict, base: dict) -> bool:
     return all(ours[s]["auc"] >= base[s]["auc"] - AUC_SLACK for s in base)
 
 
+def read_base(file=Path("runs/val-argus/scores.json")) -> dict:
+    """Argus V3 on the validation sheets, scored the way `train.validate` scores every run: 256 px, one pass."""
+    saved = json.loads(Path(file).read_text())
+    assert (saved["patch"], saved["tta"]) == (256, 1), f"{file} must be scored with --patch 256 --tta 1, like the runs"
+    return saved["results"][BASE]
+
+
 def choose(base: dict, sweep=Path("runs/sweep")) -> dict:
     """`base`: Argus V3 on the validation sheets. Returns every candidate, the winner (or None) and the control's best step."""
     rows = []
@@ -66,8 +73,7 @@ def verdict(results: dict) -> dict:
 
 def main(argv) -> None:
     if argv[0] == "choose":
-        base = json.loads(Path("runs/val-argus/scores.json").read_text())["results"][BASE]
-        c = choose(base)
+        c = choose(read_base())
         print(f"Argus V3: false ink {c['base']:.1%}\n")
         for r in sorted(c["candidates"], key=lambda r: r["false_ink"]):
             print(f"{r['run']:18s} step {r['step']:5d}  false ink {r['false_ink']:.1%}  {'' if r['keeps_auc'] else 'out: loses AUC'}")

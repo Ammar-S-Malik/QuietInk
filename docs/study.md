@@ -61,8 +61,14 @@ Test sheets: [?]
 
 ## Limits
 
-- One random seed per setting, so small differences between settings may be chance.
-- Three validation sheets. Reader V3, which Argus V3 was built from, trained on them, so their scores are flattering.
+- One random seed per setting. The control's own score moves between checkpoints by about as much as the settings differ, so small
+  differences may be chance.
+- The settings do not see identical fronts. Adding backs leaves fewer fronts in a batch and changes which crops are drawn.
+- The backs share one Dice loss with the fronts, which weakens the push against false ink on the written side. Scoring fronts and
+  backs separately might behave differently; we did not test it.
+- Not every back is a clean negative. On two training sheets of PHerc. 172, Argus V3 still finds the ink from behind (AUC 0.81 and
+  0.84), so "no ink" is partly a wrong label there.
+- Three validation sheets. Reader V3, which Argus V3 was built from, trained on them, so their scores are flattering, and further training may undo that advantage.
 - One starting model, one training length and one learning rate.
 - A quiet reversed read cannot be used to check a model that was trained on reversed reads. It has learned that answer.
 

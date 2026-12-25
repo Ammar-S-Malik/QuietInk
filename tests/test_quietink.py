@@ -230,6 +230,17 @@ def test_choice_follows_the_protocol(tmp_path):
     assert not decide.choose(sheets(0.19), tmp_path)["gate2_numbers"]
 
 
+def test_choice_refuses_a_baseline_scored_another_way(tmp_path):
+    file = tmp_path / "scores.json"
+    for tta, fine in ((1, True), (8, False)):
+        file.write_text(json.dumps({"patch": 256, "tta": tta, "results": {"argus-v3": sheets(0.3)}}))
+        if fine:
+            assert decide.read_base(file) == sheets(0.3)
+        else:
+            with pytest.raises(AssertionError):
+                decide.read_base(file)
+
+
 def test_verdict_needs_four_sheets_auc_and_all_three_seeds():
     base = sheets(0.30, n=5)
     four = sheets(0.20, n=5) | {"s0": {"false_ink": 0.31, "auc": 0.9}}
