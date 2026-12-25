@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import torch
 from torch import nn
+from torch.utils.checkpoint import checkpoint
 
 DEPTH = 17
 CHANNELS = (32, 64, 128, 256, 320, 320)
@@ -123,6 +124,20 @@ class InkNet(nn.Module):
 
     def forward(self, x):
         return self.network(self.depth_fusion(x))
+
+
+def forward_small(model: InkNet, x):
+    """The same output and gradients as `model(x)` in much less memory: parts are recomputed on the way back."""
+    def part(f, *a):
+        return checkpoint(f, *a, use_reentrant=False)
+
+    net = model.network
+    x = part(net.shared_encoder.stem.convs[0], part(model.depth_fusion, x))
+    skips = []
+    for stage in net.shared_encoder.stages:
+        x = part(stage, x)
+        skips.append(x)
+    return net.task_heads["ink"](part(lambda *s: net.shared_decoder(list(s)), *skips))
 
 
 def _canonical(key: str) -> str:

@@ -24,16 +24,17 @@ BASELINES = {
 }
 
 
-def allowed_on_test(path, frozen_file=ROOT.parent / "frozen.json") -> bool:
+def allowed_on_test(path, *frozen_files) -> bool:
     sha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    frozen = json.loads(Path(frozen_file).read_text())["sha256"] if Path(frozen_file).exists() else []
+    files = [Path(f) for f in frozen_files or (ROOT.parent / "frozen.json", ROOT.parent / "frozen2.json")]
+    frozen = [h for f in files if f.exists() for h in json.loads(f.read_text())["sha256"]]
     return sha in BASELINES or sha in frozen
 
 
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("models", nargs="+", help="name=path")
-    p.add_argument("--role", choices=["val", "train", "test"], default="val")
+    p.add_argument("--role", choices=["val", "train", "test", "fresh"], default="val")
     p.add_argument("--tta", type=int, default=1, choices=[1, 2, 4, 8])
     p.add_argument("--patch", type=int, default=256)
     p.add_argument("--back", action="store_true", help="also read the blank side")
@@ -41,8 +42,8 @@ def main(argv=None) -> None:
     a = p.parse_args(argv)
     models = dict(m.split("=", 1) for m in a.models)
     for name, path in models.items():
-        if a.role == "test" and not allowed_on_test(path):
-            raise SystemExit(f"{name} is not a baseline and not in frozen.json: it may not see the test sheets yet")
+        if a.role in ("test", "fresh") and not allowed_on_test(path):
+            raise SystemExit(f"{name} is not a baseline and not in frozen.json or frozen2.json: it may not see the test sheets yet")
     segments = list_segments(a.role)
     assert segments, f"no {a.role} sheets: run python -m quietink.fetch {a.role}"
     results = {}

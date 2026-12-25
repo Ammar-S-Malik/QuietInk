@@ -2,16 +2,19 @@
 
 train, val  native 8-9 um volumes with domenicor046/reader-v2-labels (MIT), a random share of blocks per sheet
 test        PHerc. 841 (team labels, 2026-09-18) and PHerc. 1447 (YoussefMoNader, CC BY-NC 4.0), whole sheets
+fresh       PHerc. 306B and 846B from the OneSheet Bench (labels by vincentl065 and contributors, CC BY-NC 4.0)
 extra       the First Letters segments of PHerc. 343 and 211, already read; no ink labels
 """
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 import sys
 import tarfile
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import numcodecs
@@ -28,6 +31,8 @@ S3 = "https://vesuvius-challenge-open-data.s3.amazonaws.com/"
 HF = "https://huggingface.co/datasets/"
 LABELS = HF + "domenicor046/reader-v2-labels/resolve/main/"
 SURFACES_1447 = HF + "YoussefMoNader/ink-8um-pherc1447-surfaces/resolve/main/"
+BENCH = "https://github.com/praysimanjuntak/onesheet/releases/download/v0.9.0/onesheet-bench.zip"
+BENCH_SHA256 = "3eadc17459dafa977011ed2e00127872b4a51b42b6c0ac04fa2d00ef53ac70ad"
 TILE, BLOCK, MAX_BLOCKS = 128, 6, 16
 Image.MAX_IMAGE_PIXELS = None
 
@@ -176,6 +181,27 @@ def fetch_1447(sheet: str) -> None:
                   {"role": "test", "scroll": "1447", "source": base, "layers": "reversed"})
 
 
+def fetch_fresh() -> None:
+    """The three windows of the OneSheet Bench on scrolls we had never used. Its layers are already in the readers' order."""
+    zip_file = ROOT / "onesheet" / "onesheet-bench.zip"
+    if not zip_file.exists():
+        zip_file.parent.mkdir(parents=True, exist_ok=True)
+        zip_file.write_bytes(get(BENCH))
+    assert hashlib.sha256(zip_file.read_bytes()).hexdigest() == BENCH_SHA256
+    with zipfile.ZipFile(zip_file) as z:
+        def array(kind, sid):
+            return np.load(io.BytesIO(z.read(f"onesheet-bench/data/bench/{kind}/{sid}.npy")), allow_pickle=False)
+
+        for case in json.loads(z.read("onesheet-bench/data/bench/cases.json")):
+            out = SEGMENTS / f"{case['scroll']}-{case['sid']}"
+            if case["scroll"] not in ("0306B", "0846B") or (out / "info.json").exists():
+                continue
+            vol, label = array("ct", case["sid"]), array("labels", case["sid"])          # 0 ignored, 1 blank, 2 ink
+            blocks = ((y, x, vol[:, y:y + TILE, x:x + TILE]) for y in range(0, vol.shape[1], TILE) for x in range(0, vol.shape[2], TILE))
+            write_segment(out, blocks, vol.shape, label == 2, label > 0,
+                          {"role": "fresh", "scroll": case["scroll"], "source": case["source"], "layers": "forward"})
+
+
 def fetch_winner(name: str) -> None:
     out = SEGMENTS / name
     if (out / "info.json").exists():
@@ -209,6 +235,8 @@ def main(roles) -> None:
             jobs += [(r["segment"], fetch_labelled, (r, role)) for r in labelled_sheets(role)]
     if "test" in roles:
         jobs += [(f"0841-{s}", fetch_841, (s,)) for s in SHEETS_841] + [(f"1447-{s}", fetch_1447, (s,)) for s in ("w058", "w060")]
+    if "fresh" in roles:
+        jobs += [("OneSheet Bench", fetch_fresh, ())]
     if "extra" in roles:
         jobs += [(n, fetch_winner, (n,)) for n in WINNERS]
     for name, fn, args in jobs:

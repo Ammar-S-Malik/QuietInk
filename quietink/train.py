@@ -19,8 +19,11 @@ import torch
 import torch.nn.functional as F
 
 from .data import Segment, list_segments, normalise, to_back
-from .model import load_model, save_like
+from .model import DEPTH, forward_small, load_model, save_like
 from .score import metrics, predict
+
+
+NO_BACKS_FROM = ("0172",)       # its ink can still be read from behind (docs/protocol.md)
 
 
 def backs_in_step(step: int, share: float, batch: int) -> int:
@@ -62,6 +65,25 @@ class Batches:
         return (torch.from_numpy(np.stack(img))[:, None], torch.from_numpy(np.stack(ink))[:, None],
                 torch.from_numpy(np.stack(sup))[:, None], n_front)
 
+    def free_backs(self, step: int, n: int):
+        """Backs for the second attempt: from places of their own and as far from the ink as the saved layers go.
+
+        In the stored order the ink sits near the last-layer face of the sheet, so the furthest window starts at layer 0.
+        They have their own random numbers, so the fronts of a step do not change.
+        """
+        rng = np.random.default_rng([self.seed, step, 1])
+        backs = []
+        for scroll in rng.permutation([s for s in self.scrolls if s not in NO_BACKS_FROM])[:n]:
+            sheets = self.by_scroll[scroll]
+            seg, centres = sheets[rng.integers(len(sheets))]
+            y, x = centres[rng.integers(len(centres))] + rng.integers(-4, 5, 2) - self.patch // 2
+            middle = (seg.vol.shape[0] - DEPTH) // 2
+            back = to_back(seg.crop(int(y), int(x), self.patch, int(rng.integers(3)) - middle)[0])      # starts at layer 0, 1 or 2
+            papyrus = back[back.shape[0] // 2] > 0
+            backs.append(self._augment(back, np.zeros_like(papyrus), papyrus, rng))
+        img, _, sup = zip(*backs)
+        return torch.from_numpy(np.stack(img))[:, None], torch.from_numpy(np.stack(sup))[:, None]
+
     @staticmethod
     def _augment(img, ink, sup, rng):
         k, mirror = int(rng.integers(4)), rng.random() < 0.5
@@ -82,6 +104,12 @@ def ink_loss(logit, ink, sup, smooth=0.5):
     p = torch.sigmoid(logit) * sup
     dice = 1 - (2 * (p * ink).sum() + 1) / (p.sum() + (ink * sup).sum() + 1)
     return (bce * sup).sum() / sup.sum().clamp(min=1) + dice
+
+
+def back_loss(logit, sup, smooth=0.5):
+    """The cross-entropy half of `ink_loss` for patches without ink."""
+    bce = F.binary_cross_entropy_with_logits(logit, torch.full_like(logit, smooth / 2), reduction="none")
+    return (bce * sup).sum() / sup.sum().clamp(min=1)
 
 
 def protect_loss(logit, frozen, ink, sup):
@@ -117,6 +145,8 @@ def main(argv=None) -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--init", default="weights/argus-v3.pth")
     p.add_argument("--backs", type=float, default=0.25, help="share of each batch that is blank backs (at most 0.5)")
+    p.add_argument("--free-backs", type=int, default=0, help="backs added to every batch from other places, with their own loss")
+    p.add_argument("--save-memory", action="store_true", help="same result, slower, in much less GPU memory")
     p.add_argument("--protect", type=float, default=1.0, help="weight of the front protection, 0 = off")
     p.add_argument("--steps", type=int, default=1000)
     p.add_argument("--batch", type=int, default=8)
@@ -126,7 +156,7 @@ def main(argv=None) -> None:
     p.add_argument("--check-every", type=int, default=250)
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args(argv)
-    assert 0 <= a.backs <= 0.5
+    assert 0 <= a.backs <= 0.5 and not (a.backs and a.free_backs)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=False)            # never write over an earlier run
     (out / "args.json").write_text(json.dumps(vars(a), indent=1))
@@ -140,6 +170,8 @@ def main(argv=None) -> None:
         opt, lambda i: min(1, (i + 1) / a.warmup) * 0.5 * (1 + math.cos(math.pi * min(i / a.steps, 1))))
     train, val = list_segments("train"), list_segments("val")
     batches = Batches(train, batch=a.batch, patch=a.patch, backs=a.backs, seed=a.seed)
+    run = (lambda x: forward_small(model, x)) if a.save_memory else model
+    make = (lambda s: (*batches(s), batches.free_backs(s, a.free_backs))) if a.free_backs else (lambda s: (*batches(s), None))
     print(f"{len(train)} training sheets, {len(val)} validation sheets", flush=True)
 
     log = open(out / "log.jsonl", "a")
@@ -150,11 +182,11 @@ def main(argv=None) -> None:
         print(json.dumps(row), flush=True)
 
     t0 = time.time()
-    for step, (img, ink, sup, n_front) in stream(batches, 0, a.steps):
+    for step, (img, ink, sup, n_front, free) in stream(make, 0, a.steps):
         model.train()
         img, ink, sup = (t.cuda(non_blocking=True) for t in (img, ink, sup))
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            logit = model(img)
+            logit = run(img)
         logit = logit.float()
         loss = base = ink_loss(logit, ink, sup)
         kept = torch.zeros((), device="cuda")
@@ -167,6 +199,11 @@ def main(argv=None) -> None:
             raise RuntimeError(f"loss is {loss.item()} at step {step + 1}")
         opt.zero_grad(set_to_none=True)
         loss.backward()
+        if free:                                       # a second pass; the gradients add up
+            img, sup = (t.cuda(non_blocking=True) for t in free)
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                logit = run(img)
+            (back_loss(logit.float(), sup) * len(img) / n_front).backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         sched.step()
@@ -177,7 +214,7 @@ def main(argv=None) -> None:
             t0 = time.time()
         if done % a.check_every == 0 or done == a.steps:
             save_like(model, a.init, out / f"step{done:05d}.pth", done, f"QuietInk {out.name}: Argus V3 fine-tuned with "
-                      f"{a.backs:.0%} blank backs, front protection {a.protect:g}")
+                      f"{f'{a.free_backs} deep backs added to each batch' if a.free_backs else f'{a.backs:.0%} blank backs'}, front protection {a.protect:g}")
             if val:
                 record(step=done, val=validate(model, val, a.patch))
             t0 = time.time()

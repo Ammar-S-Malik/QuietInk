@@ -96,3 +96,7 @@ still finds the ink from behind, wherever the window is.
 5. **Once.** The three new models are frozen in `frozen2.json`, then scored once, together with the 12 earlier models and Argus V3. Every
    score is published. The five used test sheets are scored too, reported as already used.
 6. **If it fails, we stop** and report it in the study.
+
+Two details fixed on 25 December 2026, still before any new run. In the stored order the ink sits near the last-layer face of the
+training sheets, so the window furthest from it starts at layer 0. That holds for the averages we looked at, not for every patch. And the
+new runs recompute parts of the network to save GPU memory, which changes no gradient beyond rounding ([test](../tests/test_second.py)).

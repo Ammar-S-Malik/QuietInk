@@ -1,4 +1,4 @@
-"""Prepared segments: a uint8 surface volume plus 2D ink / supervision maps, always stored written side first."""
+"""Prepared segments: a uint8 surface volume plus 2D ink / supervision maps, always stored in the layer order Argus V3 reads."""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,7 @@ from .model import DEPTH
 
 ROOT = Path(__file__).resolve().parents[1] / "data"
 SEGMENTS = ROOT / "segments"
-TEST_SCROLLS = ("0841", "1447")        # never trained on, never used to choose settings
+TEST_SCROLLS = ("0841", "1447", "0306B", "0846B")        # never trained on, never used to choose settings
 
 
 def robust_lut(counts: np.ndarray) -> np.ndarray:
