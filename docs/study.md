@@ -84,6 +84,13 @@ test sheets, eight passes each:
 It marks more false ink on four of the five sheets and slightly less on the fifth. There is no matching run without backs, so this
 cannot separate the backs from the extra 1,000 steps. The author described it as a proof of concept.
 
+### For reference: Reader V5
+
+Reader V5 came out on 22 December 2026. Its README does not mention training on reversed backs. On the
+same five sheets with eight passes it averages 22.9% false ink and 0.867 AUC, against 25.7% and 0.853 for Argus V3. It is much
+lower on three sheets (w00 7.2% against 11.5%, w058 20.1% against 25.3%, w060 33.6% against 39.8%), level on ag405 (21.1%
+against 21.0%) and higher on ag896 (32.6% against 31.0%). Anyone who wants the quieter model today should start there.
+
 ### Our models on the test sheets
 
 [?] Not scored yet.
