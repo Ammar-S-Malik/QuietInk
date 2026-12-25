@@ -17,6 +17,12 @@ uv run pytest                                # made-up data only
 uv sync --extra compare                      # only to score Reader V5 as well
 ```
 
+Read any rendered surface volume (8-bit zarr, about 9 um) with one command. Add `--device cpu` if you have no NVIDIA GPU:
+
+```bash
+uv run python -m quietink.read sheet.zarr --model weights/argus-v3.pth --out ink.png
+```
+
 Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3), saved in `weights/`.
 
 ## Credits
