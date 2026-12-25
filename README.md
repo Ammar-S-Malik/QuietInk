@@ -8,7 +8,9 @@ Does training an ink model on the blank backs of Herculaneum papyrus make it mar
 
 - **Don't make half of each batch blank backs if you care about the fainter ink.** In our runs that added false ink once the model had to
   find more than about half of the labelled ink. 10% to 25% brought no gain we could detect.
-- **Don't judge a model by how quiet its blank side is.** Ours went quieter there without getting better on the written side.
+- **Don't judge a model by how quiet its blank side is if it was trained on backs.** Reading the layers in reverse (`--direction both` in the
+  team's [ink tutorial](https://scrollprize.org/tutorial5)) helps to find the written side. It is no longer a fair check for false ink on such a model:
+  ours went quieter there without getting better on the written side.
 - **Always train a copy without the backs for just as long.** Extra training alone changed the scores.
 
 ## The result
@@ -19,26 +21,35 @@ the 12 models once on five test sheets:
 | Backs in training | False ink on the written side | Difference from no backs |
 |---|---|---|
 | none | 26.3% | |
-| 10% | 26.3% | no clear difference |
-| 25% | 26.8% | +0.5 points, only just past our rule |
-| 50% | 28.3% | +2.1 points, worse in all three seeds |
+| 10% | 26.3% | no clear difference (-0.3 to +0.5) |
+| 25% | 26.8% | +0.5 points (0.1 to 1.4), only just past our rule |
+| 50% | 28.3% | **+2.1 points (1.0 to 3.3)**, worse in all three seeds |
 
 False ink is the share of blank papyrus marked as ink at the level that finds 80% of the labelled ink. Argus V3 itself scores 25.7%.
+The ranges in brackets are 95% intervals from redrawing blocks of papyrus. On two later scrolls 50% backs did worse again (+1.1 points, 0.2 to 1.7).
 A second recipe followed advice from broekzak: backs from other places, read further from the ink, with their own loss. On two scrolls we had
 never used it made no clear difference (9.7% false ink, control 9.8%, Argus V3 8.4%).
 
 The blank side did go quiet, so a quiet back is not evidence of a better model.
 
+![False ink for every seed](docs/seeds.svg)
+
 ## A cleaner map is not always a better one
 
-![Two ink maps of the same papyrus, and the same maps compared at equal ink found](docs/pictures/trap.png)
+Both pictures compare Reader V3 with broekzak's published proof of concept, the same model trained further with 50% blank backs. Top: the maps as
+you would see them. Bottom: each map set to find 80% of the sheet's labelled ink. The window is the one with the most labelled ink, never picked by
+how a map looks.
 
-PHerc. 1447 w060, in the window with the most labelled ink. On the right is broekzak's published proof of concept: Reader V3 trained further
-with blank backs. Its map looks much cleaner (top). But it is more cautious about everything, faint ink included. Set both models to find 80% of
-the sheet's labelled ink and the difference is gone (bottom): in this window both mark about 46% of the blank papyrus. Over the whole sheet the
-model on the right marks a little more, 46% against 42%. It has no matching control, so this does not show that the backs caused it.
+**PHerc. 1447 w060.** The map on the right looks much cleaner. It is more cautious about everything, faint ink included. At equal ink found the
+advantage is gone: both mark about 46% of the blank papyrus in this window.
 
-![False ink for every seed](docs/seeds.svg)
+![PHerc. 1447 w060: two ink maps, and the same maps at equal ink found](docs/pictures/equal-ink/1447-w060.png)
+
+**PHerc. 841 w00.** Here the two look alike, and the model trained on backs marks slightly more false ink.
+
+![PHerc. 841 w00: two ink maps, and the same maps at equal ink found](docs/pictures/equal-ink/0841-w00.png)
+
+[All five test sheets](docs/study.md#the-same-comparison-on-every-test-sheet). That model has no matching control, so this does not show that the backs caused it.
 
 Read [the study](docs/study.md) for the pictures, every score and the limits. The [rules](docs/protocol.md) are dated and say what was
 already known when each was written. Our scoring reproduces the [published baselines](docs/gate1.md).
@@ -52,6 +63,7 @@ uv run python -m quietink.sweep              # every setting in the protocol, th
 uv run python -m quietink.decide choose     # apply the rule in the protocol to those runs
 uv run python -m quietink.sweep --seeds      # the main settings again with two more seeds
 uv run python -m quietink.study              # compare them across seeds
+uv run python -m quietink.ranges             # error ranges, from saved ink maps
 uv run python -m quietink.checks --out checks.json argus-v3=weights/argus-v3.pth
 uv run python -m quietink.fetch fresh        # the two new scrolls
 uv run python -m quietink.second train       # the second recipe; then freeze, score, result

@@ -1,11 +1,12 @@
-"""The README's picture: a cleaner-looking ink map that is not a better one.   python -m quietink.trap out.png
+"""Does a cleaner-looking ink map stay better at equal ink found?   python -m quietink.trap docs/pictures/equal-ink
 
-PHerc. 1447 w060, in the window with the most labelled ink. Top: the maps at one fixed brightness. Bottom: each map cut at the level
+One picture for each test sheet, in the window with the most labelled ink. Top: the maps at one fixed brightness. Bottom: each map cut at the level
 where it finds 80% of the labelled ink on the whole sheet. Reads maps saved by `evaluate`.
 """
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -13,7 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 from . import data
 from .pictures import grey, window
 
-SHEET, SIZE, PANEL, GAP = "1447-w060", 1536, 512, 30
+SHEETS = ("0841-w00", "0841-ag896", "0841-ag405", "1447-w058", "1447-w060")
+SIZE, PANEL, GAP = 1536, 512, 30
 MAPS = {"Reader V3": "runs/gate1/reader-v3", "Reader V3 trained further with 50% blank backs": "runs/gate1-dr/reader-v3-dr"}
 FOUND, FALSE, MISSED, BLANK, UNLABELLED = (255, 255, 255), (230, 85, 40), (110, 110, 110), (20, 20, 20), (60, 60, 60)
 
@@ -27,8 +29,8 @@ def marked(prob, ink, sup, level) -> np.ndarray:
     return rgb
 
 
-def main(out) -> None:
-    seg = data.Segment(data.SEGMENTS / SHEET)
+def picture(sheet: str) -> Image.Image:
+    seg = data.Segment(data.SEGMENTS / sheet)
     ink, sup = np.asarray(seg.ink) > 0, np.asarray(seg.sup) > 0
     y, x = window(ink, sup, SIZE)
     at = np.s_[y:y + SIZE, x:x + SIZE]
@@ -39,16 +41,22 @@ def main(out) -> None:
     draw.text((0, PANEL + 68), "The same maps, each set to find 80% of the sheet's labelled ink. White: ink found. Orange: false ink. "
               "Grey strokes: ink missed.", font=small, fill="black")
     for i, (title, path) in enumerate(MAPS.items()):
-        prob = np.load(f"{path}--{SHEET}.npy").astype(np.float32)
+        prob = np.load(f"{path}--{sheet}.npy").astype(np.float32)
         level = np.quantile(prob[sup & ink], 0.2)
         blank = prob[sup & ~ink]
         here = prob[at][sup[at] & ~ink[at]]
-        print(f"{title}: marked at 0.5 {(blank >= .5).mean():.1%}, at the 80% level {(blank >= level).mean():.1%}, in this window {(here >= level).mean():.1%}")
+        print(f"{sheet} {title}: marked at 0.5 {(blank >= .5).mean():.1%}, at the 80% level {(blank >= level).mean():.1%}, in this window {(here >= level).mean():.1%}")
         left = i * (PANEL + GAP)
         draw.text((left, 4), title, font=big, fill="black")
         for top, panel in ((56, grey(prob[at])), (PANEL + 90, marked(prob[at], ink[at], sup[at], level))):
             image.paste(Image.fromarray(panel).convert("RGB").resize((PANEL, PANEL), Image.Resampling.BOX), (left, top))
-    image.save(out)
+    return image
+
+
+def main(out) -> None:
+    Path(out).mkdir(parents=True, exist_ok=True)
+    for sheet in SHEETS:
+        picture(sheet).save(Path(out) / f"{sheet}.png")
 
 
 if __name__ == "__main__":

@@ -112,6 +112,49 @@ It was made for 384 px patches and the table reads both models at 256 px. After 
 at 384 px, eight passes: 28.8% false ink for Reader V3 and 31.1% with blank backs, worse on the same four sheets. So the patch
 size does not explain the gap.
 
+### How sure are the differences?
+
+Added on 25 December 2026, after the results were known. We cut every sheet into blocks of 256 px, drew blocks again with replacement 2,000 times, and
+measured both sides of each comparison on the same draw (`quietink.ranges`). These are 95% ranges of the difference in false ink, in points, for the average of three seeds:
+
+| Compared with the no-backs control | Five test sheets | PHerc. 306B and 846B |
+|---|---|---|
+| 10% backs | +0.0 (-0.3 to +0.5) | -0.5 (-0.7 to -0.0) |
+| 25% backs | +0.5 (+0.1 to +1.4) | +0.1 (-0.2 to +0.4) |
+| 50% backs | **+2.1 (+1.0 to +3.3)** | **+1.1 (+0.2 to +1.7)** |
+| Second recipe | | -0.1 (-0.3 to +0.1) |
+
+- 50% backs is the only setting whose range stays above zero on both sets of sheets. Most of it comes from PHerc. 1447 w060 (+4.7, +2.1 to +7.6) and
+  PHerc. 841 ag896 (+3.1, -0.0 to +4.9).
+- broekzak's published model against Reader V3: +1.8 (-0.3 to +4.0). The range includes zero, so on these sheets alone it is not clearly worse.
+- The ranges cover which patches of papyrus were labelled. They do not cover new seeds, new scrolls or wrong labels, so they are too narrow for those. The
+  rule about seeds above still decides what we call a difference: 10% backs on the two later scrolls did not pass it.
+
+### The same comparison on every test sheet
+
+Reader V3 and broekzak's published model, as in the README. Top: the maps at one fixed brightness. Bottom: each set to find 80% of the sheet's labelled
+ink. White is ink found, orange is false ink, grey strokes are ink missed. The labels alone choose the window (`quietink.trap`).
+
+**PHerc. 841 w00**
+
+![PHerc. 841 w00](pictures/equal-ink/0841-w00.png)
+
+**PHerc. 841 ag896**
+
+![PHerc. 841 ag896](pictures/equal-ink/0841-ag896.png)
+
+**PHerc. 841 ag405**
+
+![PHerc. 841 ag405](pictures/equal-ink/0841-ag405.png)
+
+**PHerc. 1447 w058**
+
+![PHerc. 1447 w058](pictures/equal-ink/1447-w058.png)
+
+**PHerc. 1447 w060**
+
+![PHerc. 1447 w060](pictures/equal-ink/1447-w060.png)
+
 ### For reference: Reader V5
 
 Reader V5 came out on 22 December 2026. Its README does not mention training on reversed backs. On the
