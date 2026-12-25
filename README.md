@@ -92,8 +92,8 @@ Read any rendered surface volume (8-bit zarr, about 9 um) with one command. Add 
 uv run python -m quietink.read sheet.zarr --model weights/argus-v3.pth --out ink.png
 ```
 
-Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3), saved in `weights/`. The last test starts from `reader-v3.pth`.
-The 15 models trained from Argus V3 are on [Hugging Face](https://huggingface.co/arsenics/quietink), for checking the result. None beats Argus V3, so do not use them to read scrolls.
+Training starts from [`argus-v3.pth`](https://huggingface.co/ruiconte/argus-v3), saved in `weights/`. The last test starts from [`reader-v3.pth`](https://huggingface.co/domenicor046/reader-v3).
+All 21 trained models are on [Hugging Face](https://huggingface.co/arsenics/quietink), for checking the result. None beats Argus V3, so do not use them to read scrolls.
 
 ## Credits
 
