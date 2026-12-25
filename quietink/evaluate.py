@@ -26,7 +26,7 @@ BASELINES = {
 
 def allowed_on_test(path, *frozen_files) -> bool:
     sha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    files = [Path(f) for f in frozen_files or (ROOT.parent / "frozen.json", ROOT.parent / "frozen2.json")]
+    files = [Path(f) for f in frozen_files or sorted(ROOT.parent.glob("frozen*.json"))]
     frozen = [h for f in files if f.exists() for h in json.loads(f.read_text())["sha256"]]
     return sha in BASELINES or sha in frozen
 
@@ -43,7 +43,7 @@ def main(argv=None) -> None:
     models = dict(m.split("=", 1) for m in a.models)
     for name, path in models.items():
         if a.role in ("test", "fresh") and not allowed_on_test(path):
-            raise SystemExit(f"{name} is not a baseline and not in frozen.json or frozen2.json: it may not see the test sheets yet")
+            raise SystemExit(f"{name} is not a baseline and not in any frozen*.json: it may not see the test sheets yet")
     segments = list_segments(a.role)
     assert segments, f"no {a.role} sheets: run python -m quietink.fetch {a.role}"
     results = {}

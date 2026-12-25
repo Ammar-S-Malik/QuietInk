@@ -100,3 +100,25 @@ still finds the ink from behind, wherever the window is.
 Two details fixed on 25 December 2026, still before any new run. In the stored order the ink sits near the last-layer face of the
 training sheets, so the window furthest from it starts at layer 0. That holds for the averages we looked at, not for every patch. And the
 new runs recompute parts of the network to save GPU memory, which changes no gradient beyond rounding ([test](../tests/test_second.py)).
+
+## The Reader V3 test
+
+Added on 25 December 2026, after every result above was known, and before any run described here. The rules above are unchanged.
+
+**Why.** All our models start from Argus V3, so the harm we saw with 50% backs might belong to that start. broekzak's published
+`reader-v3-DR_SL_5050` starts from Reader V3 and scores worse than it on our sheets, but it has no matching control. This is a check of our finding,
+not a third attempt at a better model.
+
+1. **Runs.** Reader V3 trained further with no backs and with 50% backs, seeds 0, 1 and 2: six runs. Nothing is tuned.
+2. **Recipe.** As close to broekzak's as we can get, from the settings stored in their checkpoint: 1,000 steps, batches of 8, learning rate 0.0015
+   after 200 warm-up steps, 4 fronts plus the backs of those same 4, no front protection. The control sees 8 fronts.
+3. **What still differs from theirs.** Our 16 training sheets from 6 scrolls instead of 99 segments from 8, patches of 256 px instead of 384, and our own
+   augmentation. So this is not a copy of their model, and a result here is about the recipe, not about their checkpoint.
+4. **Main result.** Step 1,000 of every run, on the five test sheets, eight passes at 256 px, judged by the study's rule: "more" or "less" false ink only if
+   all three seeds point the same way and the average difference is larger than the control's gap between seeds. We used these sheets before, so this
+   is not a fresh test. No setting was chosen by its score on them.
+5. **Also reported.** AUC, the marks at a fixed cut-off of 0.5, and PHerc. 306B and 846B, used once before. These do not change the main result.
+   The validation sheets are not used: Reader V3 trained on them.
+6. **What we will say.** More false ink: the finding holds from a second start. No clear difference: we say the harm was seen from Argus V3
+   only, and the README's advice is narrowed to that. Less false ink: we say the finding does not carry over, and the advice is changed.
+7. **Once.** The six models are frozen in `frozen3.json`, then scored once. Every score is published, whichever way it goes.

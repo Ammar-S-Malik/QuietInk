@@ -1,4 +1,4 @@
-"""Fine-tune Argus V3 on a mix of written fronts and blank backs.
+"""Fine-tune Argus V3 (or another start, see --init) on a mix of written fronts and blank backs.
 
     python -m quietink.train --out runs/b25-protect --backs 0.25 --protect 1
 
@@ -213,7 +213,7 @@ def main(argv=None) -> None:
                    seconds_per_step=round((time.time() - t0) / 25, 3), peak_gb=round(torch.cuda.max_memory_reserved() / 1e9, 2))
             t0 = time.time()
         if done % a.check_every == 0 or done == a.steps:
-            save_like(model, a.init, out / f"step{done:05d}.pth", done, f"QuietInk {out.name}: Argus V3 fine-tuned with "
+            save_like(model, a.init, out / f"step{done:05d}.pth", done, f"QuietInk {out.name}: {Path(a.init).stem} fine-tuned with "
                       f"{f'{a.free_backs} deep backs added to each batch' if a.free_backs else f'{a.backs:.0%} blank backs'}, front protection {a.protect:g}")
             if val:
                 record(step=done, val=validate(model, val, a.patch))
